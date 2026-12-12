@@ -36,7 +36,21 @@ Kotlin 2.4.21 · AGP 9.5.3 · Gradle 9.9.4 · Jetpack Compose (BOM 2026.12.00) �
 | `update` | `AppUpdater`, `ReleaseChecker`, `UpdateInstaller`, `InstallResultReceiver` | self-update from GitHub releases, see [[#Updates]] |
 | `service` | `StartupReceiver` | restarts the watch connection after a reboot or an update |
 | `data` | `WatchPreferences`, `Permissions` | saved watch address; runtime permission sets per Android version |
-| `ui` | `MainActivity`, `MainScreen`, `MainViewModel` | one screen: permissions → pair → status + actions + notification access |
+| `ui` | `MainActivity`, `MainScreen`, `MainViewModel` | setup (permissions → pair), then four tabs on a bottom bar, see [[#Screens]] |
+| `ui` | `TodayTab`, `WatchTab`, `SettingsTab`, `PhoneTab`, `Components` | one file per tab; `Components` has the shared `Section`, `InfoRow`, `SwitchRow` |
+| `ui` | `NotificationAppsScreen`, `HealthPrivacyActivity` | the app list (opened from Phone) and the page Health Connect shows |
+
+## Screens
+Setup comes first and has no tabs: permissions, then pairing. After that, a bottom bar with four tabs, each a scrolling list of titled sections:
+
+| Tab | Sections |
+|---|---|
+| **Today** | Activity (steps, distance, calories, last measurement) · Measure now · Last night · Steps this week |
+| **Watch** | Connection (status, battery, firmware, clock) · Try it (vibrate, test notification, set clock) · Weather · Forget this watch |
+| **Settings** | Display · Alarms · Reminders · Health · You. A save bar appears at the top only while there are unsaved changes |
+| **Phone** | Notifications (+ **Choose apps**) · Health Connect · App updates |
+
+Icons come from `material-icons-core` (heart, info, gear, phone).
 
 ## Behaviour notes
 - Commands are written **without response** (required by the watch).
@@ -72,7 +86,7 @@ Kotlin 2.4.21 · AGP 9.5.3 · Gradle 9.9.4 · Jetpack Compose (BOM 2026.12.00) �
 - **Write permissions only.** `HealthPrivacyActivity` is the page Health Connect shows about this. Health Connect needs it (an intent filter up to Android 13, an activity alias from 14).
 
 ## Watch settings
-A second screen (**Watch settings** on the main screen):
+The **Settings** tab:
 - **Display:** 12/24-hour clock, menu language (defaults to the phone's), raise-to-wake hours.
 - **Alarms:** 5 slots. Time, days (none = once) and an optional 8-letter label.
 - **Reminders:** move reminder (hours and days), do not disturb, sleep tracking hours, buzz when the phone is out of reach.

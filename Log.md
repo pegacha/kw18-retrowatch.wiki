@@ -2,6 +2,9 @@
 
 Back to [[K18 Overview|Home]]. Newest first.
 
+## 2026-12-12 (night): tabs
+- The app is now four tabs on a bottom bar (Today, Watch, Settings, Phone) instead of one long page of cards → [[Android App]]. Not seen on a device yet.
+
 ## 2026-12-12 (night): measure now, Health Connect
 - Added **Measure now**, per-app notification switches, the charging flag in the status, and copying the history into **Health Connect** → [[Android App]]. Not tried on the phone yet.
 - Found that a `1F` from the watch means "reject the incoming call".

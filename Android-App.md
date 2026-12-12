@@ -29,6 +29,7 @@ Kotlin 2.4.21 · AGP 9.5.3 · Gradle 9.9.4 · Jetpack Compose (BOM 2026.12.00) �
 | `history` | `HistorySync`, `HistoryStore` | copies the watch's 15-minute history to SQLite (`history.db`) after each connection and hourly |
 | `phone` | `WatchEventHandler` | "find phone" rings the phone (alarm sound, up to 30 s); music keys control playback and volume |
 | `settings` | `WatchSettings`, `WatchSettingsStore`, `WatchSettingsSync` | the watch's settings, stored on the phone and sent to the watch |
+| `sleepasandroid` | `SleepAsAndroidAlarm` | buzzes the watch while a Sleep as Android alarm rings, snooze/dismiss from the watch, copies its next alarm to watch alarm 5 |
 | `update` | `AppUpdater`, `ReleaseChecker`, `UpdateInstaller`, `InstallResultReceiver` | self-update from GitHub releases, see [[#Updates]] |
 | `service` | `StartupReceiver` | restarts the watch connection after a reboot or an update |
 | `data` | `WatchPreferences`, `Permissions` | saved watch address; runtime permission sets per Android version |
@@ -66,6 +67,13 @@ A second screen (**Watch settings** on the main screen):
 
 The settings are saved on the phone and sent when saved and again after every connection, like the vendor app did. **Nothing is sent until they have been saved once**, so installing the app doesn't overwrite what was set on the watch. The watch doesn't acknowledge these commands, so the only check is looking at the watch.
 
+## Sleep as Android
+Uses its public **Intent API** (docs: `urbandroid-team/sleep-docs` on GitHub, `devs/intent_api.md`; the docs website has a broken certificate). Its **wearable add-on API** would also let the watch feed sleep tracking, but Urbandroid must whitelist the app's package first (email support@urbandroid.org), and the K18 can't stream motion data anyway.
+
+- **Ringing:** on `com.urbandroid.sleep.alarmclock.ALARM_ALERT_START_AUTO` the watch gets a "Wake up" notification and buzzes (`04 01`) every 15 s for up to 10 min. `ALARM_ALERT_DISMISS_AUTO` / `ALARM_SNOOZE_CLICKED_ACTION_AUTO` stop it. These events only reach receivers registered at runtime, which is fine because the watch service keeps the app running.
+- **Answering from the watch** while it rings: "find phone" or music **next** sends `ALARM_SNOOZE`; music **play/pause** sends `ALARM_DISMISS_CAPTCHA`. Both are explicit to `com.urbandroid.sleep`, hence the `<queries>` entry in the manifest. At other times the keys do their usual job.
+- **Backup alarm:** Android's next alarm clock, if Sleep as Android set it and it's under 23 h away, goes into watch alarm 5 with the label "Sleep". It's refreshed on every connection, whenever the next alarm changes, after each dismiss or snooze, and every 30 min. The watch rings at the alarm's set time (no smart wake-up). A switch in **Watch settings → Alarms** turns it off and gives alarm 5 back.
+
 ## Updates
 The goal: ask Claude for an app change from anywhere, and the phone installs it on its own.
 
@@ -98,3 +106,4 @@ The SDK lives at `C:\Users\Pegacha\Android\Sdk`. `android/local.properties` (not
 - [x] Self-update built (not yet exercised: no release published yet)
 - [ ] History sync, find phone and music keys: built and unit-tested, not yet tried on the phone
 - [ ] Watch settings: built and unit-tested, not yet tried on the watch
+- [ ] Sleep as Android alarm: built, not yet tried

@@ -2,6 +2,9 @@
 
 Back to [[K18 Overview|Home]]. Newest first.
 
+## 2026-12-12 (night): Sleep as Android
+- The watch now follows Sleep as Android's alarm: it buzzes while it rings, its keys snooze or dismiss, and the next alarm is copied to watch alarm 5 as a backup → [[Android App]]. Not tried yet.
+
 ## 2026-12-12 (night): watch settings
 - Pulled the exact layouts of the settings commands from the vendor app: alarms (5 slots), move reminder, sleep window, do-not-disturb, raise-to-wake, 12/24 h, language, disconnect alert, user profile → [[BLE Protocol]].
 - RetroWatch has a **Watch settings** screen for all of them → [[Android App]]. Not tried on the watch yet.

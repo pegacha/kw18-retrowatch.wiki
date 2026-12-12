@@ -28,6 +28,7 @@ Kotlin 2.4.21 · AGP 9.5.3 · Gradle 9.9.4 · Jetpack Compose (BOM 2026.12.00) �
 | `weather` | `PlaceFinder` | approximate location + town and country (Android geocoder) |
 | `history` | `HistorySync`, `HistoryStore` | copies the watch's 15-minute history to SQLite (`history.db`) after each connection and hourly |
 | `phone` | `WatchEventHandler` | "find phone" rings the phone (alarm sound, up to 30 s); music keys control playback and volume |
+| `settings` | `WatchSettings`, `WatchSettingsStore`, `WatchSettingsSync` | the watch's settings, stored on the phone and sent to the watch |
 | `update` | `AppUpdater`, `ReleaseChecker`, `UpdateInstaller`, `InstallResultReceiver` | self-update from GitHub releases, see [[#Updates]] |
 | `service` | `StartupReceiver` | restarts the watch connection after a reboot or an update |
 | `data` | `WatchPreferences`, `Permissions` | saved watch address; runtime permission sets per Android version |
@@ -55,6 +56,15 @@ Kotlin 2.4.21 · AGP 9.5.3 · Gradle 9.9.4 · Jetpack Compose (BOM 2026.12.00) �
 - One SQLite row per slot. Sleep is kept as one digit per minute.
 - The screen shows **Today** (steps, distance, kcal, last heart rate / blood pressure / SpO₂), **Last night** (sleep from 18:00 to 14:00, by stage) and **Steps this week**.
 - Camera keys are ignored: the app has no camera screen.
+
+## Watch settings
+A second screen (**Watch settings** on the main screen):
+- **Display:** 12/24-hour clock, menu language (defaults to the phone's), raise-to-wake hours.
+- **Alarms:** 5 slots. Time, days (none = once) and an optional 8-letter label.
+- **Reminders:** move reminder (hours and days), do not disturb, sleep tracking hours, buzz when the phone is out of reach.
+- **You:** sex, age, height, weight (for distance and calories) and the daily step goal.
+
+The settings are saved on the phone and sent when saved and again after every connection, like the vendor app did. **Nothing is sent until they have been saved once**, so installing the app doesn't overwrite what was set on the watch. The watch doesn't acknowledge these commands, so the only check is looking at the watch.
 
 ## Updates
 The goal: ask Claude for an app change from anywhere, and the phone installs it on its own.
@@ -87,3 +97,4 @@ The SDK lives at `C:\Users\Pegacha\Android\Sdk`. `android/local.properties` (not
 - [x] ✅ Weather shows on the watch's screen
 - [x] Self-update built (not yet exercised: no release published yet)
 - [ ] History sync, find phone and music keys: built and unit-tested, not yet tried on the phone
+- [ ] Watch settings: built and unit-tested, not yet tried on the watch

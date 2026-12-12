@@ -2,6 +2,10 @@
 
 Back to [[K18 Overview|Home]]. Newest first.
 
+## 2026-12-12 (night): watch settings
+- Pulled the exact layouts of the settings commands from the vendor app: alarms (5 slots), move reminder, sleep window, do-not-disturb, raise-to-wake, 12/24 h, language, disconnect alert, user profile → [[BLE Protocol]].
+- RetroWatch has a **Watch settings** screen for all of them → [[Android App]]. Not tried on the watch yet.
+
 ## 2026-12-12 (night): history and self-update
 - Decoded the **history** protocol and checked it from the phone and the PC → [[BLE Protocol]]. The watch keeps 15-minute slots with steps, sleep per minute, heart rate, blood pressure and SpO₂.
 - `0F` (which days have data) is only answered after the clock is set.

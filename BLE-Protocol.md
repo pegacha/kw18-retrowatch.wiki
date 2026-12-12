@@ -21,30 +21,30 @@ Complete list: every opcode `CommandManager` writes (audited 2026-12-12). "BE16"
 | Op        | Name                              | Layout                                                                                                  |
 | --------- | --------------------------------- | ------------------------------------------------------------------------------------------------------- |
 | `01`      | time sync ✅                       | `[01, t0..t3, sum(t0..t3)&FF]`. `t` = **local** epoch seconds, little-endian. The watch echoes it back  |
-| `02`      | user info                         | b1 age (+128 if sex≠0), b2 height cm, b3 weight kg, b4 metric=0, b13–15 step goal (BE), b16 °C=0, b17 1 |
+| `02`      | user info                         | b1 age (+128 if female), b2 height cm (≥ 60), b3 weight kg (≥ 20), b4 metric=0, b13–15 step goal (BE), b16 °C=0, b17 always 1 |
 | `03`      | current activity data ✅           | `[03]`                                                                                                  |
 | `04`      | find band (vibrate) ✅             | `[04, on]`                                                                                              |
 | `05`      | disconnect alert                  | `[05, on]`                                                                                              |
 | `07`      | camera mode                       | `[07, on]`                                                                                              |
-| `08`      | sedentary reminder                | `[08,08,07,0,0, sh,sm, eh,em, on, repeat]`                                                              |
+| `08`      | sedentary reminder                | `[08,08,07,0,0, sh,sm, eh,em, on, days]`. days: bit 0 = Sunday … bit 6 = Saturday                      |
 | `09`      | sleep window                      | `[09,0,0,0,0, sh,sm, eh,em, on]`                                                                        |
 | `0B`      | battery                           | `[0B]`. ❌ no reply to the request; read `0x2A19` instead (✅). The watch does **push** `0B` on its own ✅ |
 | `0C`      | device info ✅                     | `[0C]`. Replies only intermittently, cause unknown                                                      |
-| `0D`      | alarm                             | `[0D, idx, type(0=off), h, m, Sun?, Mon…Sat flags, b12]` (one byte per weekday)                          |
+| `0D`      | alarm                             | `[0D, slot 0–4, type, h, m, Sun, Mon, Tue, Wed, Thu, Fri, Sat, once]`, one 0/1 byte per day. type 0 off, 1 alarm, 2 alarm with a label (`1C`) |
 | `0E`      | reboot / **clear data**           | `[0E,01]` reboot, `[0E,02]` clear                                                                       |
 | `0F`      | data distribution                 | `[0F]`                                                                                                  |
 | `10`/`24` | day detail sync                   | `[op, day]`. `10` if BLE type is 0, **`24` for ours** (BLE type 1)                                     |
 | `11`      | delete stored messages            | `[11]`                                                                                                  |
 | `12`      | notification ✅                    | see [Notifications](#notifications)                                                                     |
 | `14`      | measure once / real time          | `[14, mode]`                                                                                            |
-| `15`      | 12/24 h                           | `[15, v]` (1 = 24 h?)                                                                                   |
+| `15`      | 12/24 h                           | `[15, v]`: **1 = 12-hour**, 0 = 24-hour                                                                 |
 | `16`      | run real-time data                | `[16]`                                                                                                  |
 | `17`      | sport history sync                | `[17]`                                                                                                  |
 | `18`      | switch built-in face              | `[18, n]`. The app's screen for this is never opened (dead code)                                        |
 | `19`      | auto measure                      | `[19,0,0,0,0, on, interval]`                                                                            |
-| `1A`      | language                          | `[1A, n]`                                                                                               |
-| `1B`      | raise-to-wake                     | `[1B, on, start BE16, end BE16]`                                                                        |
-| `1C`      | alarm label                       | `[1C, idx, text…]` 18 bytes max. UTF-8 if BLE type 0, else UTF-16BE with BOM (**ours**)                 |
+| `1A`      | language                          | `[1A, n]`: 0 English, 1 zh, 2 es, 3 fr, 4 de, 5 ja, 6 it, **7 pt**, 8 ru, 9 ar, 10 zh-TW, 11 ko, 12 th, 13 pl, 14 fa, 15 da, 16 fi, 17 nl, 18 cs, 19 ro, 20 nn, 21 sv, 22 sk, 23 tr, 24 uk, 25 el, 26 hu, 27 vi, 28 id |
+| `1B`      | raise-to-wake                     | `[1B, on, sh, sm, eh, em]` (the vendor's "BE16" is hour·256 + minute)                                  |
+| `1C`      | alarm label                       | `[1C, slot, text…]` 18 bytes max. UTF-8 if BLE type 0, else UTF-16BE with BOM (**ours**: 8 characters) |
 | `1D`      | weather ✅                         | see [Weather](#weather)                                                                                 |
 | `1E`      | sport mode                        | `[1E, n]`                                                                                               |
 | `20`      | keep message history              | `[20, on]`                                                                                              |

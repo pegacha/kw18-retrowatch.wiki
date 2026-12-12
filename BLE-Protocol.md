@@ -41,7 +41,7 @@ Complete list: every opcode `CommandManager` writes (audited 2026-12-12). "BE16"
 | `16`      | run real-time data                | `[16]`                                                                                                  |
 | `17`      | sport history sync                | `[17]`                                                                                                  |
 | `18`      | switch built-in face              | `[18, n]`. The app's screen for this is never opened (dead code)                                        |
-| `19`      | auto measure                      | `[19,0,0,0,0, on, interval]`                                                                            |
+| `19`      | auto measure                      | `[19,0,0,0,0, on, interval min]`. The vendor app always sent `on=1, 30`                                 |
 | `1A`      | language                          | `[1A, n]`: 0 English, 1 zh, 2 es, 3 fr, 4 de, 5 ja, 6 it, **7 pt**, 8 ru, 9 ar, 10 zh-TW, 11 ko, 12 th, 13 pl, 14 fa, 15 da, 16 fi, 17 nl, 18 cs, 19 ro, 20 nn, 21 sv, 22 sk, 23 tr, 24 uk, 25 el, 26 hu, 27 vi, 28 id |
 | `1B`      | raise-to-wake                     | `[1B, on, sh, sm, eh, em]` (the vendor's "BE16" is hour·256 + minute)                                  |
 | `1C`      | alarm label                       | `[1C, slot, text…]` 18 bytes max. UTF-8 if BLE type 0, else UTF-16BE with BOM (**ours**: 8 characters) |
@@ -52,7 +52,7 @@ Complete list: every opcode `CommandManager` writes (audited 2026-12-12). "BE16"
 | `22`      | auto sync                         | `[22, on]`                                                                                              |
 | `23`      | GPS data sync                     | `[23, local epoch BE32]`                                                                                |
 | `25`      | custom watch face                 | see [Watch faces](#watch-faces)                                                                         |
-| `27`      | drink-water reminders             | `[27, on, enabled, (h+128, m)…]`                                                                        |
+| `27`      | drink-water reminders             | `[27, 00, on, (h+128, m)…]`, up to 8 times. `[27, 01]` asks for drinking records instead (`A7` = none) |
 | `28`      | SOS contact                       | `[28, 0, name UTF-16]` / `[28, 1, number ASCII]`, 18 bytes max                                          |
 | `29`      | period tracking                   | `[29, on, start epoch BE32, period days, cycle days]`                                                   |
 | `2A`      | screen-on time                    | `[2A, a, b]`                                                                                            |
@@ -61,8 +61,8 @@ Complete list: every opcode `CommandManager` writes (audited 2026-12-12). "BE16"
 | `2E`      | screen-on schedule                | `[2E, on, start BE16, end BE16, x]`                                                                     |
 | `2F`      | sport mode selection              | `[2F, bitmask BE32]`                                                                                    |
 | `30`      | brightness                        | `[30, a, b]`                                                                                            |
-| `31`      | breathing / mindful reminders     | `[31, on, n, (h+128, m)…]`                                                                              |
-| `32`      | heart-rate alarm                  | `[32, on, limit]`                                                                                       |
+| `31`      | breathing / mindful reminders     | `[31, 01, on, (h+128, m)…]`, up to 5 times. `[31, 00]` asks for breathing records instead (`B1` = none) |
+| `32`      | heart-rate alarm                  | `[32, on, limit bpm]`, the vendor offers 90–180 in steps of 10 (default 180)                           |
 | `34`      | Bluetooth calling switch          | `[34, on, x]`                                                                                           |
 | `35`      | body temperature                  | `[35, 01]`                                                                                              |
 | `36`      | motion state                      | `[36, 00]`                                                                                              |

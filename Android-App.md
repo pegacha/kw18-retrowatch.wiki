@@ -63,6 +63,7 @@ A second screen (**Watch settings** on the main screen):
 - **Display:** 12/24-hour clock, menu language (defaults to the phone's), raise-to-wake hours.
 - **Alarms:** 5 slots. Time, days (none = once) and an optional 8-letter label.
 - **Reminders:** move reminder (hours and days), do not disturb, sleep tracking hours, buzz when the phone is out of reach.
+- **Health:** drink-water reminders (up to 8 times a day), breathing reminders (up to 5), high heart rate alert (90–180 bpm), and measuring heart rate / blood pressure / SpO₂ every half hour (on by default, as in the vendor app).
 - **You:** sex, age, height, weight (for distance and calories) and the daily step goal.
 
 The settings are saved on the phone and sent when saved and again after every connection, like the vendor app did. **Nothing is sent until they have been saved once**, so installing the app doesn't overwrite what was set on the watch. The watch doesn't acknowledge these commands, so the only check is looking at the watch.

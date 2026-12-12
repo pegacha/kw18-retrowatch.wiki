@@ -2,6 +2,9 @@
 
 Back to [[K18 Overview|Home]]. Newest first.
 
+## 2026-12-12 (night): health reminders
+- Watch settings now include water and breathing reminders, a high heart rate alert and automatic measuring → [[Android App]]. Layouts in [[BLE Protocol]]. Not tried on the watch yet.
+
 ## 2026-12-12 (night): Sleep as Android
 - The watch now follows Sleep as Android's alarm: it buzzes while it rings, its keys snooze or dismiss, and the next alarm is copied to watch alarm 5 as a backup → [[Android App]]. Not tried yet.
 

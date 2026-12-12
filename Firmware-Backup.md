@@ -1,0 +1,38 @@
+# Firmware backup
+
+Back to [[K18 Overview|Home]]
+
+> [!important] Back up the stock firmware before ANY firmware write. It exists nowhere else (see [[Vendor App (AdorHealth)]]).
+
+## Online sources checked (2026-12-12): all dead ends
+| Source | Result |
+|---|---|
+| AdorHealth APK | No firmware bundled (every asset scanned for the Telink `KNLT` header) |
+| Adorone server | The app would request `get_firmware_info?type=6172` (= 2806/100 + 24·256) then `download_firmware?url=…`. The host `112.74.73.109` times out on 80/443 from PT, US, EU, RU, HK, JP and SG (check-host.net). **Dead, not geo-blocked** |
+| Other Adorone hosts | The app knows only `www.adorone.cn`. `adorone.com` is an unrelated shop |
+| Wayback Machine | Only the old company site and privacy pages. No API responses or firmware |
+| FunDo Pro 1.8.15 (`com.kct.fundo.btnotification`) | Has a "KW18" model, but it's a **different watch** (MediaTek MT2502C, board R02S_K89, firmware updates off). FunDo supports no Telink chips at all |
+| Adorone support | Not tried: could email service@adorone.com and ask for firmware type 6172 / version 2806 |
+
+Even if a vendor file turned up, it would be the *latest* release for type 6172, not necessarily our 2806. Only a chip dump is a true backup.
+
+## Why we can't just download it over BLE
+- The stock firmware has no "read flash" command in its protocol ([[BLE Protocol]]).
+- Telink OTA can only write, not read.
+
+## Plan A: SWS pin (recommended)
+Telink chips have a single-wire debug interface (**SWS**) that can read and write the whole flash.
+1. Open the watch and find the pads: **SWS, GND, VCC 3.3 V** (RST helps).
+2. Wire a **3.3 V USB-UART adapter** (CH340 / CP2102 / FT232) to SWS through a resistor (wiring per pvvx's TLSR programming tools).
+3. Read the full flash **twice**, and check that both dumps hash the same.
+4. Save it to `K18\backup\` (committed to git) **and** a second place off this PC.
+
+The same setup is our **unbrick/recovery path** for custom firmware.
+
+**Shopping list:** 3.3 V USB-UART adapter (~€3), a few resistors, thin wire / pogo pins, maybe a fine soldering iron tip.
+
+## Plan B: BLE-only "dumper" (risky)
+Telink OTA writes the new image to the *other* flash bank, so the old firmware usually survives there.
+A tiny custom image sent by OTA could read that bank back over BLE.
+- Risk: if the dumper doesn't boot, the watch is bricked until we have SWS anyway.
+- Only worth trying once Plan A's recovery path works, which makes Plan B mostly pointless.

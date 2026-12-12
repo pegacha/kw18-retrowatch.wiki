@@ -1,0 +1,63 @@
+# Android app: RetroWatch
+
+Back to [[K18 Overview|Home]] · Protocol reference: [[BLE Protocol]]
+
+Code: `K18\android\` (repo `pegacha/k18-retrowatch`). Package `io.github.pegacha.retrowatch`.
+Works with the **stock firmware**: no custom firmware is needed for this first version.
+
+## Stack
+Kotlin 2.4.21 · AGP 9.5.3 · Gradle 9.9.4 · Jetpack Compose (BOM 2026.12.00) · plain Android BLE API (no BLE library) · minSdk 26, target 36, compiled against **API 37.1** (Compose 1.13 requires it).
+
+## Modules
+| Module | What |
+|---|---|
+| `protocol/` | Plain Kotlin (no Android). `WatchUuids`, `Opcode`, `WatchCommands` (packet builders), `ReplyParser`/`WatchReply`. Unit tests use packets captured from the real watch |
+| `app/` | The Android app |
+
+## App structure (`app/src/main/java/io/github/pegacha/retrowatch/`)
+| Package | Class | Role |
+|---|---|---|
+| (root) | `RetroWatchApplication` | creates the app-wide objects (no DI framework) |
+| `ble` | `WatchConnection` | GATT connection. One operation at a time; autoConnect for reconnection |
+| `ble` | `WatchScanner` | scans for the `0x56FF` service |
+| `watch` | `WatchManager` | owns the connection and the status. On every connect: time sync → device info → activity → battery |
+| `service` | `WatchService` | foreground service (`connectedDevice`) that keeps the connection alive |
+| `notifications` | `NotificationForwarder` | NotificationListenerService that sends "Title: text" to the watch, emoji removed |
+| `weather` | `WeatherUpdater` | sends a report after each connection and every hour; picks the source |
+| `weather` | `IpmaClient`, `OpenMeteoClient` | the two weather sources, behind the `WeatherSource` interface |
+| `weather` | `PlaceFinder` | approximate location + town and country (Android geocoder) |
+| `data` | `WatchPreferences`, `Permissions` | saved watch address; runtime permission sets per Android version |
+| `ui` | `MainActivity`, `MainScreen`, `MainViewModel` | one screen: permissions → pair → status + actions + notification access |
+
+## Behaviour notes
+- Commands are written **without response** (required by the watch).
+- Commands are spaced 500 ms apart on connect, because the watch seemed to drop replies when they came back to back.
+- Notifications use the vendor's type for 20 known apps (full table in [[BLE Protocol]]). Everything else goes as SMS, the only type confirmed to show; the vendor sends OTHER (100) instead. Calls use CALL.
+- Emoji are stripped from notification titles and text (`WatchText.removeEmoji`): the watch shows them as empty boxes. Accents are kept.
+- If a connection keeps dropping, reconnects wait 1 s, 2 s, 4 s… up to 30 s. Without that it spun ~25 times in 100 ms after a reinstall.
+- OTA is deliberately not in the app until the firmware is backed up ([[Firmware Backup]]).
+
+## Weather
+- **Source:** **IPMA** when the phone's country is PT, otherwise **Open-Meteo**. Open-Meteo is also the fallback if IPMA fails. Neither needs an account or key.
+- **IPMA, privacy:** the phone's location is never sent. The app downloads IPMA's public lists and picks the nearest forecast place (about 35: district capitals and islands) and the nearest of 227 stations itself.
+- **IPMA, current reading:** temperature and humidity come from the station's latest hourly reading. The catch: IPMA only publishes all stations in one ~1 MB file, so each update downloads about 1 MB. The icon is today's forecast type, because the observations have no sky field.
+- **Open-Meteo:** gets the coordinates rounded to about 1 km.
+- **Place:** coarse location, asked for on the weather card. It's saved while the app is open, and hourly background updates reuse it (no background-location permission).
+- **When:** 3 s after each connection, every hour, and from **Send weather now**. Opening the app re-sends only if the last report is over 30 min old or the town changed.
+- **Credits:** each source is credited on the card (Open-Meteo data is CC BY 4.0).
+
+## Build
+```powershell
+cd K18\android
+.\gradlew :protocol:test        # no Android SDK needed
+.\gradlew :app:assembleDebug    # needs the Android SDK
+```
+The SDK lives at `C:\Users\Pegacha\Android\Sdk`. `android/local.properties` (not in git) points at it.
+
+## Status
+- [x] Protocol module + tests pass (11 tests)
+- [x] App compiled (`app/build/outputs/apk/debug/app-debug.apk`)
+- [x] Installed on the phone (POCO F6, Android 16). HyperOS needs **Developer options → Install via USB** and a tap on the phone for every adb install
+- [x] ✅ 2026-12-12: pairs and connects. On connect it set the clock and read firmware 2806 and battery 39 %. Vibrate, the test notification and a real **WhatsApp** notification all reached the watch
+- [x] Weather sends from IPMA (✅ 2026-12-12: the packets went out, the card shows the report)
+- [x] ✅ Weather shows on the watch's screen

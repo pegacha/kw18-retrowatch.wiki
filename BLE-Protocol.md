@@ -1,0 +1,170 @@
+# BLE protocol
+
+Back to [[K18 Overview|Home]] · Source: [[Vendor App (AdorHealth)]] (`CommandManager`, `BleService`, `AppApplication.handleDatas`).
+Implemented in the PC tool at `tools/k18tool/protocol.py`.
+**Status: read from the app's code. Not yet verified on the watch** unless marked ✅.
+
+## Transport
+| Service | Characteristic | Use |
+|---|---|---|
+| `0x56FF` | `0x33F3` **write without response only** ✅ | commands → watch (writing *with* response makes the watch drop the link) |
+| `0x56FF` | `0x33F4` notify | replies / events ← watch |
+| Telink OTA `…0a0b0c0d1912` | `…0d2b12` write (no response) | firmware update |
+
+## Framing
+- Every packet is **20 bytes** with the opcode in byte 0. Unused bytes are 0.
+- Long commands are split into packets: bytes 0–1 are repeated, byte 2 is a sequence number (start value + packet index, or just the index for opcode `0x2C`), then 16 data bytes, then a trailing `0`.
+
+## Commands (phone → watch)
+Complete list: every opcode `CommandManager` writes (audited 2026-12-12). "BE16" = 16-bit big-endian.
+
+| Op        | Name                              | Layout                                                                                                  |
+| --------- | --------------------------------- | ------------------------------------------------------------------------------------------------------- |
+| `01`      | time sync ✅                       | `[01, t0..t3, sum(t0..t3)&FF]`. `t` = **local** epoch seconds, little-endian. The watch echoes it back  |
+| `02`      | user info                         | b1 age (+128 if sex≠0), b2 height cm, b3 weight kg, b4 metric=0, b13–15 step goal (BE), b16 °C=0, b17 1 |
+| `03`      | current activity data ✅           | `[03]`                                                                                                  |
+| `04`      | find band (vibrate) ✅             | `[04, on]`                                                                                              |
+| `05`      | disconnect alert                  | `[05, on]`                                                                                              |
+| `07`      | camera mode                       | `[07, on]`                                                                                              |
+| `08`      | sedentary reminder                | `[08,08,07,0,0, sh,sm, eh,em, on, repeat]`                                                              |
+| `09`      | sleep window                      | `[09,0,0,0,0, sh,sm, eh,em, on]`                                                                        |
+| `0B`      | battery                           | `[0B]`. ❌ no reply to the request; read `0x2A19` instead (✅). The watch does **push** `0B` on its own ✅ |
+| `0C`      | device info ✅                     | `[0C]`. Replies only intermittently, cause unknown                                                      |
+| `0D`      | alarm                             | `[0D, idx, type(0=off), h, m, Sun?, Mon…Sat flags, b12]` (one byte per weekday)                          |
+| `0E`      | reboot / **clear data**           | `[0E,01]` reboot, `[0E,02]` clear                                                                       |
+| `0F`      | data distribution                 | `[0F]`                                                                                                  |
+| `10`/`24` | day detail sync                   | `[op, day]`. `10` if BLE type is 0, **`24` for ours** (BLE type 1)                                     |
+| `11`      | delete stored messages            | `[11]`                                                                                                  |
+| `12`      | notification ✅                    | see [Notifications](#notifications)                                                                     |
+| `14`      | measure once / real time          | `[14, mode]`                                                                                            |
+| `15`      | 12/24 h                           | `[15, v]` (1 = 24 h?)                                                                                   |
+| `16`      | run real-time data                | `[16]`                                                                                                  |
+| `17`      | sport history sync                | `[17]`                                                                                                  |
+| `18`      | switch built-in face              | `[18, n]`. The app's screen for this is never opened (dead code)                                        |
+| `19`      | auto measure                      | `[19,0,0,0,0, on, interval]`                                                                            |
+| `1A`      | language                          | `[1A, n]`                                                                                               |
+| `1B`      | raise-to-wake                     | `[1B, on, start BE16, end BE16]`                                                                        |
+| `1C`      | alarm label                       | `[1C, idx, text…]` 18 bytes max. UTF-8 if BLE type 0, else UTF-16BE with BOM (**ours**)                 |
+| `1D`      | weather ✅                         | see [Weather](#weather)                                                                                 |
+| `1E`      | sport mode                        | `[1E, n]`                                                                                               |
+| `20`      | keep message history              | `[20, on]`                                                                                              |
+| `21`      | do-not-disturb                    | `[21, on, sh, sm, eh, em]`                                                                              |
+| `22`      | auto sync                         | `[22, on]`                                                                                              |
+| `23`      | GPS data sync                     | `[23, local epoch BE32]`                                                                                |
+| `25`      | custom watch face                 | see [Watch faces](#watch-faces)                                                                         |
+| `27`      | drink-water reminders             | `[27, on, enabled, (h+128, m)…]`                                                                        |
+| `28`      | SOS contact                       | `[28, 0, name UTF-16]` / `[28, 1, number ASCII]`, 18 bytes max                                          |
+| `29`      | period tracking                   | `[29, on, start epoch BE32, period days, cycle days]`                                                   |
+| `2A`      | screen-on time                    | `[2A, a, b]`                                                                                            |
+| `2C`      | device name                       | `[2C, 1D, idx, name…]` (long command), `[2C]` alone = query                                             |
+| `2D`      | ECG                               | `[2D, on]`                                                                                              |
+| `2E`      | screen-on schedule                | `[2E, on, start BE16, end BE16, x]`                                                                     |
+| `2F`      | sport mode selection              | `[2F, bitmask BE32]`                                                                                    |
+| `30`      | brightness                        | `[30, a, b]`                                                                                            |
+| `31`      | breathing / mindful reminders     | `[31, on, n, (h+128, m)…]`                                                                              |
+| `32`      | heart-rate alarm                  | `[32, on, limit]`                                                                                       |
+| `34`      | Bluetooth calling switch          | `[34, on, x]`                                                                                           |
+| `35`      | body temperature                  | `[35, 01]`                                                                                              |
+| `36`      | motion state                      | `[36, 00]`                                                                                              |
+| `37`      | wake on touch                     | `[37, on, start BE16, end BE16]`                                                                        |
+| `38`      | real-time heart rate              | `[38, on, x]`                                                                                           |
+
+Most of these are for other band models that share the app. Which ones the K18 firmware handles is unknown until tried.
+
+## Notifications
+Three kinds of `12` packet, all with the same `id` in byte 1:
+- header `[12, id, 01, 00, type]`
+- title `[12, id, 02, utf8…]`, 32 bytes max. Exists in the app but is **never sent**; the title goes inside the content instead.
+- content `[12, id, 04, utf8…]`, a long command (split into 16-byte chunks). The app caps the text at 255 bytes.
+
+`id = ceil(len/16) + 3` (the accessibility-service path uses `+2`).
+
+**Types** (`CommandManager.MASSAGE_*_ID`; 22 is unused):
+
+| Code | App | Code | App | Code | App |
+|---|---|---|---|---|---|
+| 1 | call | 10 | "Anddo" | 19 | LINE |
+| 2 | SMS ✅ | 11 | system reminder | 20 | Vimeo |
+| 3 | WeChat | 12 | Instagram | 21 | Pinterest |
+| 4 | QQ | 13 | Amazon | 23 | KakaoTalk |
+| 5 | **Facebook Messenger** | 14 | Snapchat | 24 | Zalo |
+| 6 | **Skype** | 15 | Gmail | 25 | Telegram |
+| 7 | **Twitter** | 16 | YouTube | 100 | any other app |
+| 8 | WhatsApp ✅ (shows the WhatsApp icon) | 17 | **Facebook** | | |
+| 9 | "Q365" | 18 | LinkedIn | | |
+
+An earlier version of this note had Facebook = 5 and Twitter = 6; that was wrong.
+
+## Weather
+Opcode `1D`; byte 1 is 0 and byte 2 picks the part. The app sends city, then now, then forecast after each weather fetch. ✅ **Verified 2026-12-12:** the watch shows the weather sent by RetroWatch. It sends no reply.
+
+| Packet | Layout |
+|---|---|
+| city | `[1D, 00, 00, name…]`, 17 bytes max. UTF-16BE **with** a `FE FF` byte-order mark (Java's `"unicode"`); no BOM when the phone is in Chinese |
+| now | `[1D, 00, 01, temp, icon, comfort, today low, today high, humidity %]` |
+| forecast | `[1D, 00, 02, (month, day, icon, low, high) × 3]`: the 3 days after today |
+| temperature only | `[1D, temp]` (`sendTempCommand`, used by one home screen) |
+
+- **Temperatures** are sign-and-magnitude: below zero, set bit 7 (−5 °C → `0x85`).
+- **Comfort** is the app's "air quality". It's worked out from humidity: 0 for 45–65 %, rising to 4 below 10 % or above 95 %.
+- **Icons:**
+
+| Code | Weather | Code | Weather |
+|---|---|---|---|
+| 0 | unknown | 7 | snow |
+| 1 | sunny | 8 | heavy snow |
+| 2 | overcast, few clouds, calm, windy | 9 | sleet (rain + snow) |
+| 3 | light rain, drizzle, showers | 10 | partly cloudy |
+| 4 | rain | 12 | fog |
+| 5 | heavy rain, storm | | |
+| 6 | thunderstorm | | |
+
+## Watch faces
+- **Switch built-in face:** `[18, n]`. The watch replies `18` on success.
+- **Upload a picture** (`CustomBandScreenActivity`):
+  1. Start: `[25, 01, time position, R, G, B (time colour), 01, 04, 00, 00, slot]`. The watch replies `25 01 … b6=1` meaning "send it".
+  2. Data: the image as **RGB565, little-endian, row by row**, in packets `[25, 02, index BE16, 16 bytes]`. Each packet is written without response and goes out when the previous write completes.
+  3. End: `[25, 00]`. A reply of `A5` means it failed.
+- **Picture sizes by screen size** (byte 12 of device info): 2 → 240 × 240, 3 → 128 × 128, 5 → 240 × 295, 7 → 240 × 280, other → 80 × 160. 0 = not supported.
+- **List faces:** `[25, 03]`. The watch replies one `25 03` packet per face: b2 time position, b3–5 colour, b7 type, b8 number, b9 pointer type, b10 index (0 = first).
+- **The K18 reports screen size 1 and custom face 0**, so the vendor app hides the whole face section for it. Screen size 1 isn't in the app's size table. ✅ Tried `[25 03]` on fw 0x0AF6: no reply at all, not even `A5`. Most likely the stock firmware has no handler for faces. With our own firmware, we can add one.
+- Not tried: `25 01` (start upload). If the firmware does handle it, it could erase flash, so it waits until the firmware is backed up ([[Firmware Backup]]).
+
+## Replies / events (watch → phone)
+**Rule:** a reply with the top bit set (opcode | `0x80`) means failed or no data. Examples:
+- `8C`: device info check failed
+- `90` / `A4`: day sync finished (no more data)
+- `97`: no sport data
+- `A5`: face transfer failed
+- `A7`: no water data
+- `B1`: no breathing data
+- `B7`: wake-on-touch failed
+
+| Op                   | Meaning                                                                                                                                             |
+| -------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `01`                 | time echo (the app re-sends if it's off by ≥ 10 s)                                                                                                  |
+| `03` ✅               | today's totals, all LE: b1–4 watch local time, b5–7 steps, b8–10 distance, b11–13 kcal, b14–15 total sleep, b16–17 light, b18–19 deep (min)         |
+| `06`                 | buttons: `06 01 01` find phone start, `06 01 00` stop, `06 02` shutter, `06 04` open camera                                                         |
+| `0B` ✅               | battery % in byte 1. Sent unprompted (seen: `0B 27` = 39 %)                                                                                         |
+| `0C` ✅               | **firmware version = b1 + b2·256**, **b3–b8 = MAC** (not used by the app), band type = b10 + b9·256, BLE type b11, screen size b12, b13 blood pressure, b15 pair type, custom face b16, screen type b17, time display b18, wake on touch b19 |
+| `0F`                 | data distribution                                                                                                                                   |
+| `10`,`17`,`23`,`24`… | history / sport / sleep records (parser: `service/SaveDataIntentService`)                                                                           |
+| `14`, `1F`           | measurement results                                                                                                                                 |
+| `18`                 | face switched                                                                                                                                       |
+| `25`                 | face upload / face list (see above)                                                                                                                 |
+| `28`, `2A`, `2D`, `30`, `34`, `36` | setting acknowledgements / ECG data                                                                                    |
+| `33`                 | music control key in byte 1                                                                                                                         |
+
+## Captured on the real watch (2026-12-12, fw 0x0AF6)
+```
+-> 0C 00…            <- 0C F6 0A A5 48 E3 96 D5 3F 00 18 01 01 00 00 00 00 00 00 00
+-> 01 17 8E 1D 6B 2D  <- 01 17 8E 1D 6B 2D 00…          (time echo)
+-> 03 00…            <- 03 64 8E 1D 6B 00 00 00 …       (0 steps, nothing recorded)
+```
+
+## OTA (stock Telink, no auth)
+1. `[01, FF]` start
+2. Data packets: `[index LE16][16 bytes, FF-padded][CRC16 LE]`. The CRC is reflected, poly `0xA001`, init `0xFFFF`, over the first 18 bytes
+3. `[02, FF, lastIdx LE16, ~lastIdx LE16]` end
+
+> [!warning] Do not run OTA until the stock firmware is backed up: [[Firmware Backup]]

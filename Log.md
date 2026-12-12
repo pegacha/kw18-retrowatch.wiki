@@ -1,0 +1,52 @@
+# Log
+
+Back to [[K18 Overview|Home]]. Newest first.
+
+## 2026-12-12 (evening): weather in the app
+- A WhatsApp notification shows the **WhatsApp icon**, so the type codes pick the icon.
+- RetroWatch sends weather from **IPMA** in Portugal (Open-Meteo elsewhere) → [[Android App]]. ✅ It shows on the watch.
+- Emoji are now stripped from notifications (they showed as boxes).
+- Fixed a reconnect storm after a reinstall by waiting longer between retries.
+
+## 2026-12-12 (evening): RetroWatch running on the phone ✅
+- Installed on the POCO F6. Pairs, sets the clock, reads firmware, battery and steps.
+- Vibrate, the test notification and a forwarded WhatsApp notification all worked on the watch.
+
+## 2026-12-12 (evening): full command audit, weather, watch faces, app builds
+- Audited every command the vendor app can send: ~45 opcodes, all now in [[BLE Protocol]]. Rule found: reply opcode | `0x80` = failed / no data.
+- **Notification types:** the full list has 24 apps + "other" (100). Our Facebook (5) and Twitter (6) codes were wrong: the right ones are 17 and 7 (5 is Messenger, 6 Skype). Fixed in the app and the PC tool.
+- **Weather (`1D`):** city / now / 3-day forecast format and the icon codes are worked out. Sent a test report to the watch and got no reply (normal for settings). Still to check: does it show on screen?
+- **Watch faces (`25`):** the upload format is RGB565 pixels in 16-byte packets. The K18 reports "no custom face" and stayed silent to the face-list query, so the stock firmware probably has no face handler.
+- The watch pushes **`0B 27`** (battery 39 %) unprompted.
+- Android SDK licenses accepted and the SDK installed. The app builds (needs compileSdk 37.1).
+
+## 2026-12-12 (night): Android app started
+- GitHub repo `pegacha/k18-retrowatch` (public) is linked and pushed. The wiki will mirror these notes via `tools/sync_wiki.py`.
+- Wrote **RetroWatch** v0.1 → [[Android App]]: pairing, status, time sync on connect, vibrate, test notification, notification forwarding.
+- The protocol was ported to a pure Kotlin module. 11 unit tests pass against real captured packets.
+- The app module isn't compiled yet: the Android SDK licenses need accepting first → [[Tools and Setup]].
+
+## 2026-12-12 (late): hunting the firmware online
+- Tried a time sync, but the watch had stopped advertising (asleep, or a phone grabbed it). To retry.
+- The app's firmware request for our watch would be `get_firmware_info?type=6172`.
+- The Adorone server is dead from every region tested, including HK, JP and SG. Wayback has nothing useful.
+- FunDo Pro: its "KW18" is an unrelated MediaTek watch, and it has no Telink support. Dead end.
+- Conclusion: a firmware backup needs the SWS hardware route → [[Firmware Backup]]. Details are in that note's table.
+
+## 2026-12-12 (evening): first contact from the PC
+- k18tool connects once the watch is next to the adapter (it timed out at −82 dBm).
+- Verified ✅: time sync (echoed exactly), device info (**fw 2806 / 0x0AF6, band type 24**, MAC in bytes 3–8), current activity (0 steps), battery via the standard `0x2A19` (41%).
+- Vendor battery opcode `0B` gets **no reply**. Device info `0C` answers only sometimes.
+- **`33F3` is write-without-response only.** Writing with response dropped the connection. Fixed in the tool.
+- The PnP ID spoofs Apple's USB vendor ID (0x05AC).
+- `find on` made the watch vibrate ✅. An SMS notification "Hello from the PC" showed on the watch screen ✅. So the stock firmware can do more than tell time: it just had no app.
+
+## 2026-12-12
+- Project started. Installed JDK 21, jadx 1.5.7 and adb. Ghidra 12.1.4 was copied into the project.
+- The QR code → `adorone.cn` is dead (connection refused). No archive copies exist.
+- nRF Connect scan: the watch advertises **KW18** with the Telink OTA service → **Telink TLSR82xx**. Vendor service `0x56FF`.
+- Downloaded **AdorHealth 2.0.60** (`com.adorone`) from APKPure. Signer CN=adorone. Decompiled with jadx.
+- Mapped the command/reply protocol and the OTA path → [[BLE Protocol]]. OTA is stock Telink with no auth.
+- **The firmware is not in the APK.** It was downloaded from the dead server → a backup must come from the chip via SWS → [[Firmware Backup]]
+- Added a BT dongle to the PC. Wrote the `k18tool` PC console. First scan didn't see the watch, probably because it was still connected to nRF Connect.
+- Set up the git repo for `K18` and these notes.

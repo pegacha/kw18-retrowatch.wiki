@@ -26,6 +26,10 @@ Kotlin 2.4.21 · AGP 9.5.3 · Gradle 9.9.4 · Jetpack Compose (BOM 2026.12.00) �
 | `weather` | `WeatherUpdater` | sends a report after each connection and every hour; picks the source |
 | `weather` | `IpmaClient`, `OpenMeteoClient` | the two weather sources, behind the `WeatherSource` interface |
 | `weather` | `PlaceFinder` | approximate location + town and country (Android geocoder) |
+| `history` | `HistorySync`, `HistoryStore` | copies the watch's 15-minute history to SQLite (`history.db`) after each connection and hourly |
+| `phone` | `WatchEventHandler` | "find phone" rings the phone (alarm sound, up to 30 s); music keys control playback and volume |
+| `update` | `AppUpdater`, `ReleaseChecker`, `UpdateInstaller`, `InstallResultReceiver` | self-update from GitHub releases, see [[#Updates]] |
+| `service` | `StartupReceiver` | restarts the watch connection after a reboot or an update |
 | `data` | `WatchPreferences`, `Permissions` | saved watch address; runtime permission sets per Android version |
 | `ui` | `MainActivity`, `MainScreen`, `MainViewModel` | one screen: permissions → pair → status + actions + notification access |
 
@@ -46,6 +50,26 @@ Kotlin 2.4.21 · AGP 9.5.3 · Gradle 9.9.4 · Jetpack Compose (BOM 2026.12.00) �
 - **When:** 3 s after each connection, every hour, and from **Send weather now**. Opening the app re-sends only if the last report is over 30 min old or the town changed.
 - **Credits:** each source is credited on the card (Open-Meteo data is CC BY 4.0).
 
+## History
+- After each connection (6 s later, once the clock is set) and hourly: `0F`, then `24 d` for today and for every older day not yet stored up to its 23:45 slot. Records the watch pushes on its own are saved too.
+- One SQLite row per slot. Sleep is kept as one digit per minute.
+- The screen shows **Today** (steps, distance, kcal, last heart rate / blood pressure / SpO₂), **Last night** (sleep from 18:00 to 14:00, by stage) and **Steps this week**.
+- Camera keys are ignored: the app has no camera screen.
+
+## Updates
+The goal: ask Claude for an app change from anywhere, and the phone installs it on its own.
+
+1. Changes are committed and pushed to GitHub.
+2. `python tools/release.py` (on the PC) builds the app and publishes a GitHub release tagged `build-N`, with the APK attached. N is the commit count, which is also the app's versionCode.
+3. The app checks the latest release when it starts and then hourly (or with **Check now**). If N is higher than its own, it downloads the APK and installs it with Android's PackageInstaller.
+4. After the update Android restarts nothing, so `StartupReceiver` (MY_PACKAGE_REPLACED) restarts the watch connection.
+
+Setup and limits:
+- Builds are signed with a key kept **outside the repo** at `Henrique\k18-signing\` (a copy of the debug key the phone already had). Lose it and the phone refuses updates until the app is reinstalled.
+- The phone must allow **Install unknown apps** for RetroWatch once (the **Allow updates** button on the updates card).
+- The first self-update after an adb install asks for a tap (a notification). From then on the app owns its updates and Android 12+ installs them silently.
+- Publishing needs the GitHub CLI logged in on the PC (`gh auth login`).
+
 ## Build
 ```powershell
 cd K18\android
@@ -61,3 +85,5 @@ The SDK lives at `C:\Users\Pegacha\Android\Sdk`. `android/local.properties` (not
 - [x] ✅ 2026-12-12: pairs and connects. On connect it set the clock and read firmware 2806 and battery 39 %. Vibrate, the test notification and a real **WhatsApp** notification all reached the watch
 - [x] Weather sends from IPMA (✅ 2026-12-12: the packets went out, the card shows the report)
 - [x] ✅ Weather shows on the watch's screen
+- [x] Self-update built (not yet exercised: no release published yet)
+- [ ] History sync, find phone and music keys: built and unit-tested, not yet tried on the phone

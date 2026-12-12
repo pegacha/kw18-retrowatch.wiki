@@ -2,6 +2,13 @@
 
 Back to [[K18 Overview|Home]]. Newest first.
 
+## 2026-12-12 (night): history and self-update
+- Decoded the **history** protocol and checked it from the phone and the PC → [[BLE Protocol]]. The watch keeps 15-minute slots with steps, sleep per minute, heart rate, blood pressure and SpO₂.
+- `0F` (which days have data) is only answered after the clock is set.
+- The battery push has a charging flag (`0B 26 01`).
+- RetroWatch now syncs history, rings the phone on "find phone" and handles the music keys.
+- RetroWatch can **update itself** from GitHub releases → [[Android App]]. Publishing waits on `gh auth login`.
+
 ## 2026-12-12 (evening): weather in the app
 - A WhatsApp notification shows the **WhatsApp icon**, so the type codes pick the icon.
 - RetroWatch sends weather from **IPMA** in Portugal (Open-Meteo elsewhere) → [[Android App]]. ✅ It shows on the watch.

@@ -145,15 +145,50 @@ Opcode `1D`; byte 1 is 0 and byte 2 picks the part. The app sends city, then now
 | `01`                 | time echo (the app re-sends if it's off by ≥ 10 s)                                                                                                  |
 | `03` ✅               | today's totals, all LE: b1–4 watch local time, b5–7 steps, b8–10 distance, b11–13 kcal, b14–15 total sleep, b16–17 light, b18–19 deep (min)         |
 | `06`                 | buttons: `06 01 01` find phone start, `06 01 00` stop, `06 02` shutter, `06 04` open camera                                                         |
-| `0B` ✅               | battery % in byte 1. Sent unprompted (seen: `0B 27` = 39 %)                                                                                         |
+| `0B` ✅               | battery % in byte 1, **byte 2 = 1 while charging**. Sent unprompted (seen: `0B 27` = 39 %, `0B 26 01` = 38 % on the charger)                     |
 | `0C` ✅               | **firmware version = b1 + b2·256**, **b3–b8 = MAC** (not used by the app), band type = b10 + b9·256, BLE type b11, screen size b12, b13 blood pressure, b15 pair type, custom face b16, screen type b17, time display b18, wake on touch b19 |
-| `0F`                 | data distribution                                                                                                                                   |
-| `10`,`17`,`23`,`24`… | history / sport / sleep records (parser: `service/SaveDataIntentService`)                                                                           |
+| `0F` ✅               | days that hold history: b1–4 = LE bit mask, bit n = n days ago (seen `0F 01 00 00 00` = today only). **Only answered after the clock was set on this connection** |
+| `24` ✅               | one 15-minute history slot, see [[#History]]. `A4 FF` = no data for that day                                                                        |
+| `17`                 | sport records. `97` = none (the K18 answers it, so it supports the command)                                                                         |
+| `10`, `23`…          | history / sleep records of other models (parser: `service/SaveDataIntentService`)                                                                   |
 | `14`, `1F`           | measurement results                                                                                                                                 |
 | `18`                 | face switched                                                                                                                                       |
 | `25`                 | face upload / face list (see above)                                                                                                                 |
 | `28`, `2A`, `2D`, `30`, `34`, `36` | setting acknowledgements / ECG data                                                                                    |
-| `33`                 | music control key in byte 1                                                                                                                         |
+| `33`                 | music screen key in byte 1: 0 play, 1 pause, 2 previous, 3 next, 4 volume up, 5 volume down, 6 camera, 7 call volume up, 8 call volume down        |
+
+## History
+Verified ✅ on 2026-12-12, from the phone and from the PC.
+
+1. Set the clock (`01`), otherwise `0F` gets no answer.
+2. `0F` → which days have data (bit mask, bit 0 = today).
+3. For each day: `24 d` (d = days ago; watches with BLE type 1 use `24`, others `10`). The watch answers with one record per 15-minute slot that holds data, then the current slot, and always ends with the **23:45** slot. `A4 FF` means the day is empty.
+
+A record, all little-endian:
+
+| Bytes | Field |
+|---|---|
+| b1–4 | slot start, watch local time (seconds since 1970) |
+| b5–6 | steps |
+| b7–8 | distance |
+| b9–10 | kcal |
+| b11–14 | sleep: 2 bits per minute, low bits first, 4 minutes per byte (3 in b14) = 15 minutes. 0 awake, 1 light, 2 restless, 3 deep. All zero = no sleep |
+| b15 | blood sugar (0 on the K18) |
+| b16 | heart rate |
+| b17 / b18 | systolic / diastolic |
+| b19 | SpO₂ % |
+
+Captured:
+```
+-> 24 00
+<- 24 24 8F 1D 6B 00 00 00 00 00 00 00 00 00 00 00 55 76 49 62   18:15  HR 85, BP 118/73, SpO2 98
+<- 24 2C 96 1D 6B 24 00 16 00 02 00 00 00 00 00 00 00 00 00 00   18:45  36 steps, distance 22, 2 kcal
+<- 24 B0 99 1D 6B 00 …                                            19:00  (current slot)
+<- 24 7C DC 1D 6B 00 …                                            23:45  end of day
+-> 24 01   <- A4 FF          (yesterday: nothing)
+-> 17      <- 97             (no sport records)
+-> 2C      <- 2C 1D 00 4B 57 31 38 …   device name "KW18"
+```
 
 ## Captured on the real watch (2026-12-12, fw 0x0AF6)
 ```

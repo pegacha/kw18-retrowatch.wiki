@@ -2,6 +2,10 @@
 
 Back to [[K18 Overview|Home]]. Newest first.
 
+## 2026-12-12 (night): measure now, Health Connect
+- Added **Measure now**, per-app notification switches, the charging flag in the status, and copying the history into **Health Connect** → [[Android App]]. Not tried on the phone yet.
+- Found that a `1F` from the watch means "reject the incoming call".
+
 ## 2026-12-12 (night): health reminders
 - Watch settings now include water and breathing reminders, a high heart rate alert and automatic measuring → [[Android App]]. Layouts in [[BLE Protocol]]. Not tried on the watch yet.
 

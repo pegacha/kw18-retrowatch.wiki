@@ -36,7 +36,7 @@ Complete list: every opcode `CommandManager` writes (audited 2026-12-12). "BE16"
 | `10`/`24` | day detail sync                   | `[op, day]`. `10` if BLE type is 0, **`24` for ours** (BLE type 1)                                     |
 | `11`      | delete stored messages            | `[11]`                                                                                                  |
 | `12`      | notification ✅                    | see [Notifications](#notifications)                                                                     |
-| `14`      | measure once / real time          | `[14, mode]`                                                                                            |
+| `14`      | measure now                       | `[14, kind]`: 1 heart rate, 2 blood pressure, 4 SpO₂, **0 stop**. The vendor app stops after 60 s      |
 | `15`      | 12/24 h                           | `[15, v]`: **1 = 12-hour**, 0 = 24-hour                                                                 |
 | `16`      | run real-time data                | `[16]`                                                                                                  |
 | `17`      | sport history sync                | `[17]`                                                                                                  |
@@ -151,7 +151,8 @@ Opcode `1D`; byte 1 is 0 and byte 2 picks the part. The app sends city, then now
 | `24` ✅               | one 15-minute history slot, see [[#History]]. `A4 FF` = no data for that day                                                                        |
 | `17`                 | sport records. `97` = none (the K18 answers it, so it supports the command)                                                                         |
 | `10`, `23`…          | history / sleep records of other models (parser: `service/SaveDataIntentService`)                                                                   |
-| `14`, `1F`           | measurement results                                                                                                                                 |
+| `14`                 | live measurement: b2 heart rate, b3 systolic, b4 diastolic, b5 SpO₂ (read by the vendor's measure screens; not yet seen from the K18) |
+| `1F`                 | **reject call**: the vendor app hangs up the ringing call (Android 9 and older only)                                                |
 | `18`                 | face switched                                                                                                                                       |
 | `25`                 | face upload / face list (see above)                                                                                                                 |
 | `28`, `2A`, `2D`, `30`, `34`, `36` | setting acknowledgements / ECG data                                                                                    |

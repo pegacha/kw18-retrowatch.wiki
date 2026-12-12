@@ -30,6 +30,9 @@ Kotlin 2.4.21 · AGP 9.5.3 · Gradle 9.9.4 · Jetpack Compose (BOM 2026.12.00) �
 | `phone` | `WatchEventHandler` | "find phone" rings the phone (alarm sound, up to 30 s); music keys control playback and volume |
 | `settings` | `WatchSettings`, `WatchSettingsStore`, `WatchSettingsSync` | the watch's settings, stored on the phone and sent to the watch |
 | `sleepasandroid` | `SleepAsAndroidAlarm` | buzzes the watch while a Sleep as Android alarm rings, snooze/dismiss from the watch, copies its next alarm to watch alarm 5 |
+| `watch` | `LiveMeasurement` | "Measure now": one measurement at a time, stopped after 60 s |
+| `notifications` | `NotificationApps` | apps seen posting notifications, and which are muted |
+| `health` | `HealthConnectExport` | copies the history into Health Connect after each sync |
 | `update` | `AppUpdater`, `ReleaseChecker`, `UpdateInstaller`, `InstallResultReceiver` | self-update from GitHub releases, see [[#Updates]] |
 | `service` | `StartupReceiver` | restarts the watch connection after a reboot or an update |
 | `data` | `WatchPreferences`, `Permissions` | saved watch address; runtime permission sets per Android version |
@@ -57,6 +60,16 @@ Kotlin 2.4.21 · AGP 9.5.3 · Gradle 9.9.4 · Jetpack Compose (BOM 2026.12.00) �
 - One SQLite row per slot. Sleep is kept as one digit per minute.
 - The screen shows **Today** (steps, distance, kcal, last heart rate / blood pressure / SpO₂), **Last night** (sleep from 18:00 to 14:00, by stage) and **Steps this week**.
 - Camera keys are ignored: the app has no camera screen.
+
+## Measure now, notification apps, charging
+- **Measure now** card: heart rate, blood pressure or SpO₂. Values show as the watch sends them; it stops after a minute or on **Stop**.
+- **Choose apps** (on the notification card): every app that has posted a notification is listed with a switch. New apps are on until switched off. App names need the `<queries>` entry for launcher apps.
+- The battery row says "charging" once the watch reports it (`0B xx 01`).
+
+## Health Connect
+- After every history sync (and when the app opens), the slots since the last copy, minus one day, go to Health Connect: steps, distance (m), active calories, heart rate, blood pressure, SpO₂, and one sleep session per night with stages (restless counts as "sleeping"). The first copy covers 30 days.
+- Each record's id is fixed per slot or night (`steps-2026-12-12T18:45`, `sleep-2026-12-13`), and its version grows with the value. Health Connect replaces a record when the version is higher, so re-sending doesn't create duplicates.
+- **Write permissions only.** `HealthPrivacyActivity` is the page Health Connect shows about this. Health Connect needs it (an intent filter up to Android 13, an activity alias from 14).
 
 ## Watch settings
 A second screen (**Watch settings** on the main screen):
@@ -108,3 +121,4 @@ The SDK lives at `C:\Users\Pegacha\Android\Sdk`. `android/local.properties` (not
 - [ ] History sync, find phone and music keys: built and unit-tested, not yet tried on the phone
 - [ ] Watch settings: built and unit-tested, not yet tried on the watch
 - [ ] Sleep as Android alarm: built, not yet tried
+- [ ] Measure now, notification apps, Health Connect: built, not yet tried

@@ -50,7 +50,7 @@ Setup comes first and has no tabs: permissions, then pairing. After that, four t
 | **Settings** | Display · Alarms · Reminders · Health · You · App updates · About (credits). A save pill appears at the top only while there are unsaved watch-setting changes |
 | **Phone** | Notifications (+ **Choose apps**) · Health Connect |
 
-Icons come from `material-icons-core` (heart, info, gear, phone).
+Icons are Flaticon's, by juicy_fish (solid style), for the tabs and each section title: white 96 px PNGs in `res/drawable-xxxhdpi/`, tinted by the theme. Credited in Settings → About and, icon by icon, in the README. The user allows Flaticon icons anywhere in the app. `material-icons-core` was removed.
 
 **Look** (2026-12-13, modelled on the Morphe app's screenshots, written from scratch: Morphe is GPLv3 and its name and logo are trademarks):
 - RetroWatch's own blue/teal palette in light and dark (`ui/theme/Theme.kt`), not the wallpaper colours.

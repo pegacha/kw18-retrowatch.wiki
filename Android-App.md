@@ -151,6 +151,6 @@ The SDK lives at `C:\Users\Pegacha\Android\Sdk`. `android/local.properties` (not
 - [x] ✅ 2026-12-13: 12-hour clock setting and a watch alarm work on the watch
 - [ ] Other watch settings: built and unit-tested, not yet checked on the watch
 - [ ] Sleep as Android alarm: built, not yet tried
-- [ ] Measure now: rebuilt in build-22 (auto measure every minute + live readings `38`; the watch ignores `14`). The method worked by adb on 2026-12-13; the button itself not yet tried
+- [x] ✅ 2026-12-13: Measure now (build-22: auto measure every minute + live readings `38`; the watch ignores `14`). Also carried on after a dropped link
 - [x] ✅ 2026-12-13: vibrate, test notification and Health Connect copy work
 - [ ] Notification app switches: built, not yet tried

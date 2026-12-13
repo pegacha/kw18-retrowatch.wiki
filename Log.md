@@ -22,7 +22,7 @@ Back to [[K18 Overview|Home]]. Newest first.
   - ✅ History sync, auto measure (every 30 min), Health Connect copy, all four tabs, notification icon.
   - Measure now (`14 01`): link stayed up, but **no `14` reply** in 60 s. The vendor app reads the values from that same reply.
   - Measure now fixed (build-22): the K18 ignores `14`, but measuring every minute (`19`) starts the sensor and `38` streams the values live (HR 53–74 seen changing). ✅ Confirmed with the button on the phone, including a link drop partway.
-  - HyperOS still shows Android's placeholder icon on our notification and in the status bar, though App info shows ours. Likely the system UI's cached copy: it has run since before the first install, which had no icon. Check after a phone restart.
+  - HyperOS still shows Android's placeholder icon on our notification and in the status bar, though App info shows ours. ✅ A phone restart fixed it: the system UI had kept the copy from the first install, which had no icon.
   - The link drops a lot: status 8 after 17–27 s (once before the app had sent anything), then runs of status 62. It then held for 6+ minutes. The watch asks for a 5 s supervision timeout. From the PC it advertises faintly (-88 dBm). Possibly the watch's firmware or radio; the phone's Wi-Fi on 2.4 GHz may add to it. Unproven.
   - Found: an earlier alarm from another app switched off the Sleep as Android copy on the watch. Fixed.
 

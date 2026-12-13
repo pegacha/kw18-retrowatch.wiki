@@ -148,8 +148,9 @@ The SDK lives at `C:\Users\Pegacha\Android\Sdk`. `android/local.properties` (not
 - [x] Self-update built. First release **build-13** published 2026-12-13 and ✅ installed by the phone from build 5
 - [x] ✅ 2026-12-13: history sync on the phone. `0F 03` = data for today and yesterday; the 12:15 slot decoded to heart rate 75, blood pressure 117/73, SpO₂ 98 %, as shown in the app
 - [ ] Find phone and music keys: built and unit-tested, not yet tried on the phone
-- [ ] Watch settings: built and unit-tested, not yet tried on the watch
+- [x] ✅ 2026-12-13: 12-hour clock setting and a watch alarm work on the watch
+- [ ] Other watch settings: built and unit-tested, not yet checked on the watch
 - [ ] Sleep as Android alarm: built, not yet tried
-- [ ] Measure now: `14 01` goes out and the countdown runs, but no `14` reply arrived, even with the link up (2026-12-13). Check whether the watch's sensor light comes on
+- [ ] Measure now: rebuilt in build-22 (auto measure every minute + live readings `38`; the watch ignores `14`). The method worked by adb on 2026-12-13; the button itself not yet tried
 - [x] ✅ 2026-12-13: vibrate, test notification and Health Connect copy work
 - [ ] Notification app switches: built, not yet tried

@@ -113,7 +113,7 @@ The settings are saved on the phone and sent when saved and again after every co
 Uses its public **Intent API** (docs: `urbandroid-team/sleep-docs` on GitHub, `devs/intent_api.md`; the docs website has a broken certificate). Its **wearable add-on API** would also let the watch feed sleep tracking, but Urbandroid must whitelist the app's package first (email support@urbandroid.org), and the K18 can't stream motion data anyway.
 
 - **Ringing:** on `com.urbandroid.sleep.alarmclock.ALARM_ALERT_START_AUTO` the watch gets a "Wake up" notification and buzzes (`04 01`) every 15 s for up to 10 min. `ALARM_ALERT_DISMISS_AUTO` / `ALARM_SNOOZE_CLICKED_ACTION_AUTO` stop it. These events only reach receivers registered at runtime, which is fine because the watch service keeps the app running.
-- **Answering from the watch** while it rings: "find phone" or music **next** sends `ALARM_SNOOZE`; music **play/pause** sends `ALARM_DISMISS_CAPTCHA`. Both are explicit to `com.urbandroid.sleep`, hence the `<queries>` entry in the manifest. At other times the keys do their usual job.
+- **Answering from the watch** while it rings: "find phone" or music **next** sends `ALARM_SNOOZE`; music **play/pause** sends `ALARM_DISMISS_CAPTCHA`. Both are explicit to `com.urbandroid.sleep`, hence the `<queries>` entry in the manifest. The K18 shows no music menu, so in practice only "find phone" (snooze) works from the watch. At other times the keys do their usual job.
 - **Backup alarm:** Android's next alarm clock, if Sleep as Android set it and it's under 23 h away, goes into watch alarm 5 with the label "Sleep". It's refreshed on every connection, whenever the next alarm changes, after each dismiss or snooze, and every 30 min. The watch rings at the alarm's set time (no smart wake-up). A switch in **Settings → Alarms** turns it off and gives alarm 5 back. Android only reveals the soonest alarm of all apps, so the last seen Sleep as Android time is remembered and kept while another app's earlier alarm hides it.
 
 ## Updates
@@ -147,7 +147,8 @@ The SDK lives at `C:\Users\Pegacha\Android\Sdk`. `android/local.properties` (not
 - [x] ✅ Weather shows on the watch's screen
 - [x] Self-update built. First release **build-13** published 2026-12-13 and ✅ installed by the phone from build 5
 - [x] ✅ 2026-12-13: history sync on the phone. `0F 03` = data for today and yesterday; the 12:15 slot decoded to heart rate 75, blood pressure 117/73, SpO₂ 98 %, as shown in the app
-- [ ] Find phone and music keys: built and unit-tested, not yet tried on the phone
+- [ ] Find phone: built and unit-tested, not yet tried on the phone
+- Music keys: the watch shows no music menu (2026-12-13), so they can't be tried. The handling stays in case it turns up
 - [x] ✅ 2026-12-13: 12-hour clock setting and a watch alarm work on the watch
 - [ ] Other watch settings: built and unit-tested, not yet checked on the watch
 - [ ] Sleep as Android alarm: built, not yet tried

@@ -14,7 +14,7 @@ Back to [[K18 Overview|Home]]. Newest first.
 - Found and fixed two reconnect bugs (stacked autoConnect requests; a race when the link was still up) → [[Android App]]. After the fix the phone connected, but the watch never answered the first handshake and timed out, repeatedly. Maybe the measurement was still running. ADB then went off, so it's unconfirmed.
 - **App icon** from Flaticon (juicy_fish), credited in Settings → About and the README.
 - **build-18** published with all of the above.
-- Flaticon icons (juicy_fish) replace the Material ones on the tabs and section titles → next release.
+- Flaticon icons (juicy_fish) replace the Material ones on the tabs and section titles, in **build-19**.
 
 ## 2026-12-12 (night): tabs
 - The app is now four tabs on a bottom bar (Today, Watch, Settings, Phone) instead of one long page of cards → [[Android App]]. Not seen on a device yet.

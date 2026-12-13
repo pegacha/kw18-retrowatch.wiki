@@ -1,12 +1,12 @@
 # Log
 
-Back to [[K18 Overview|Home]]. Newest first.
+Back to [[KW18 Overview|Home]]. Newest first.
 
 ## 2026-12-13: first release
 - GitHub CLI logged in on the PC. Published **build-13** (all of 2026-12-12's work, tabs included) as a GitHub release. ✅ The phone updated itself from build 5.
 - Release notes no longer carry the Co-Authored-By line.
 - **build-15:** App updates moved from the Phone tab to the end of Settings.
-- Looked at Notify for Mi Band's features → list of what the K18 can support (notification rules, call rules, button actions, calendar reminders, lost-phone alarm…). Not built yet.
+- Looked at Notify for Mi Band's features → list of what the KW18 can support (notification rules, call rules, button actions, calendar reminders, lost-phone alarm…). Not built yet.
 - Custom watch faces: the stock firmware doesn't answer `25 03`; the upload start (`25 01`) waits for a firmware backup.
 - **Google Health** reads what RetroWatch writes to Health Connect, except blood pressure → [[Android App]].
 - **Restyle** modelled on the Morphe app → [[Android App]]. First install showed black text on the dark panels; fixed.
@@ -21,7 +21,7 @@ Back to [[K18 Overview|Home]]. Newest first.
   - ✅ 12-hour clock switches, and a test alarm rang.
   - ✅ History sync, auto measure (every 30 min), Health Connect copy, all four tabs, notification icon.
   - Measure now (`14 01`): link stayed up, but **no `14` reply** in 60 s. The vendor app reads the values from that same reply.
-  - Measure now fixed (build-22): the K18 ignores `14`, but measuring every minute (`19`) starts the sensor and `38` streams the values live (HR 53–74 seen changing). ✅ Confirmed with the button on the phone, including a link drop partway.
+  - Measure now fixed (build-22): the KW18 ignores `14`, but measuring every minute (`19`) starts the sensor and `38` streams the values live (HR 53–74 seen changing). ✅ Confirmed with the button on the phone, including a link drop partway.
   - HyperOS still shows Android's placeholder icon on our notification and in the status bar, though App info shows ours. ✅ A phone restart fixed it: the system UI had kept the copy from the first install, which had no icon.
   - Evening: the watch mostly wouldn't connect (status 62 from about 17:24, one 10 s link at 17:35, also after an app restart), so Find phone couldn't be tried. It shows no music menu.
   - Added: "Connected" in the top pill, pull down to refresh/reconnect, and an Appearance screen modelled on Morphe's (builds 24–26).
@@ -30,10 +30,11 @@ Back to [[K18 Overview|Home]]. Newest first.
   - **Why reconnects fail fast:** Android's Bluetooth log shows the link layer connecting (30 ms interval), then 160 ms later "Failed to read remote features: HCI_ERR_CONN_FAILED_ESTABLISHMENT" (status 62). The watch doesn't answer after the connection forms. Watch side (firmware/radio). Toggling the phone's Bluetooth has twice brought it back at once; unclear why. Other apps also hold pending connections to it (conn_id 44, 59, 60 alongside ours).
   - From 17:50 the watch stayed unreachable, and none of these helped: Bluetooth toggle, watch restart, 2 min without attempts. Every attempt forms the link (interval 30 ms), then the watch stays silent ("failed to read remote features"). Phone Wi-Fi was on 5 GHz and no other Bluetooth device was connected.
   - About 18:00 the watch connected once held against the phone, so a weak signal plays a part.
-  - Face switching `18 n` tried: no reply and no change on the K18, so a "lock watch face" setting isn't possible with the stock firmware.
+  - Face switching `18 n` tried: no reply and no change on the KW18, so a "lock watch face" setting isn't possible with the stock firmware.
   - Find phone tried twice more (about 17:50 and 18:02): both times the watch wasn't connected, so still untested. The connection is the blocker.
   - Added (build-28): calls on the watch with reject, Do Not Disturb, low-battery alert, CSV export. Icons: juicy_fish "incoming call" 9722896 and "download file" 6402129, credited in the README.
   - Added (build-29): battery logging with chart, 7-day history and run-out forecast. Icon: juicy_fish "battery level" 5556157.
+  - Renamed everything from K18 to **KW18**, the real model name: GitHub repo `pegacha/kw18-retrowatch` (old address redirects), PC tool `kw18tool`, these notes, the app's texts. Photo of the watch at the top of the README and this wiki.
   - The link drops a lot: status 8 after 17–27 s (once before the app had sent anything), then runs of status 62. It then held for 6+ minutes. The watch asks for a 5 s supervision timeout. From the PC it advertises faintly (-88 dBm). Possibly the watch's firmware or radio; the phone's Wi-Fi on 2.4 GHz may add to it. Unproven.
   - Found: an earlier alarm from another app switched off the Sleep as Android copy on the watch. Fixed.
 
@@ -75,12 +76,12 @@ Back to [[K18 Overview|Home]]. Newest first.
 - Audited every command the vendor app can send: ~45 opcodes, all now in [[BLE Protocol]]. Rule found: reply opcode | `0x80` = failed / no data.
 - **Notification types:** the full list has 24 apps + "other" (100). Our Facebook (5) and Twitter (6) codes were wrong: the right ones are 17 and 7 (5 is Messenger, 6 Skype). Fixed in the app and the PC tool.
 - **Weather (`1D`):** city / now / 3-day forecast format and the icon codes are worked out. Sent a test report to the watch and got no reply (normal for settings). Still to check: does it show on screen?
-- **Watch faces (`25`):** the upload format is RGB565 pixels in 16-byte packets. The K18 reports "no custom face" and stayed silent to the face-list query, so the stock firmware probably has no face handler.
+- **Watch faces (`25`):** the upload format is RGB565 pixels in 16-byte packets. The KW18 reports "no custom face" and stayed silent to the face-list query, so the stock firmware probably has no face handler.
 - The watch pushes **`0B 27`** (battery 39 %) unprompted.
 - Android SDK licenses accepted and the SDK installed. The app builds (needs compileSdk 37.1).
 
 ## 2026-12-12 (night): Android app started
-- GitHub repo `pegacha/k18-retrowatch` (public) is linked and pushed. The wiki will mirror these notes via `tools/sync_wiki.py`.
+- GitHub repo `pegacha/kw18-retrowatch` (public) is linked and pushed. The wiki will mirror these notes via `tools/sync_wiki.py`.
 - Wrote **RetroWatch** v0.1 → [[Android App]]: pairing, status, time sync on connect, vibrate, test notification, notification forwarding.
 - The protocol was ported to a pure Kotlin module. 11 unit tests pass against real captured packets.
 - The app module isn't compiled yet: the Android SDK licenses need accepting first → [[Tools and Setup]].
@@ -93,7 +94,7 @@ Back to [[K18 Overview|Home]]. Newest first.
 - Conclusion: a firmware backup needs the SWS hardware route → [[Firmware Backup]]. Details are in that note's table.
 
 ## 2026-12-12 (evening): first contact from the PC
-- k18tool connects once the watch is next to the adapter (it timed out at −82 dBm).
+- kw18tool connects once the watch is next to the adapter (it timed out at −82 dBm).
 - Verified ✅: time sync (echoed exactly), device info (**fw 2806 / 0x0AF6, band type 24**, MAC in bytes 3–8), current activity (0 steps), battery via the standard `0x2A19` (41%).
 - Vendor battery opcode `0B` gets **no reply**. Device info `0C` answers only sometimes.
 - **`33F3` is write-without-response only.** Writing with response dropped the connection. Fixed in the tool.
@@ -107,5 +108,5 @@ Back to [[K18 Overview|Home]]. Newest first.
 - Downloaded **AdorHealth 2.0.60** (`com.adorone`) from APKPure. Signer CN=adorone. Decompiled with jadx.
 - Mapped the command/reply protocol and the OTA path → [[BLE Protocol]]. OTA is stock Telink with no auth.
 - **The firmware is not in the APK.** It was downloaded from the dead server → a backup must come from the chip via SWS → [[Firmware Backup]]
-- Added a BT dongle to the PC. Wrote the `k18tool` PC console. First scan didn't see the watch, probably because it was still connected to nRF Connect.
-- Set up the git repo for `K18` and these notes.
+- Added a BT dongle to the PC. Wrote the `kw18tool` PC console. First scan didn't see the watch, probably because it was still connected to nRF Connect.
+- Set up the git repo for `KW18` and these notes.

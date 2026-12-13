@@ -1,11 +1,11 @@
 # Hardware
 
-Back to [[K18 Overview|Home]]
+Back to [[KW18 Overview|Home]]
 
 ## Identity
 | | |
 |---|---|
-| Name on box / watch | K18 |
+| Name on box / watch | KW18 |
 | BLE advertised name | **KW18** |
 | MAC | unique to each watch (stand-in used in these notes: `AA:BB:CC:11:22:33`) |
 | Chip | **Telink TLSR82xx** (likely TLSR8251/8253/8258), identified from the OTA service UUID |

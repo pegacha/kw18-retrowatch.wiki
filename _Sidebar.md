@@ -1,6 +1,6 @@
-**K18 RetroWatch**
+**KW18 RetroWatch**
 
-- [[K18 Overview|Home]]
+- [[KW18 Overview|Home]]
 - [[Android App]]
 - [[BLE Protocol]]
 - [[Firmware Backup]]

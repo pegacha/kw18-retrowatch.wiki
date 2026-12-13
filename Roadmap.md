@@ -1,12 +1,12 @@
 # Roadmap
 
-Back to [[K18 Overview|Home]]
+Back to [[KW18 Overview|Home]]
 
 ## Phase 1: understand the stock watch ✅ mostly
 - [x] Identify the chip (Telink TLSR82xx) → [[Hardware]]
 - [x] Decompile the vendor app, map the protocol → [[BLE Protocol]]
 - [x] PC test tool
-- [ ] Verify the protocol on the real watch with k18tool
+- [ ] Verify the protocol on the real watch with kw18tool
 - [ ] Open the watch, photograph the PCB, find the SWS pads
 - [ ] **Back up the flash** → [[Firmware Backup]]
 - [ ] Load the dump in Ghidra (TC32 isn't supported out of the box: look for a Ghidra TC32 processor module). Find the display driver, buttons, sensors

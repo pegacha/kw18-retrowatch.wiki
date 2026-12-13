@@ -1,7 +1,7 @@
 # BLE protocol
 
-Back to [[K18 Overview|Home]] · Source: [[Vendor App (AdorHealth)]] (`CommandManager`, `BleService`, `AppApplication.handleDatas`).
-Implemented in the PC tool at `tools/k18tool/protocol.py`.
+Back to [[KW18 Overview|Home]] · Source: [[Vendor App (AdorHealth)]] (`CommandManager`, `BleService`, `AppApplication.handleDatas`).
+Implemented in the PC tool at `tools/kw18tool/protocol.py`.
 **Status: read from the app's code. Not yet verified on the watch** unless marked ✅.
 
 ## Transport
@@ -36,12 +36,12 @@ Complete list: every opcode `CommandManager` writes (audited 2026-12-12). "BE16"
 | `10`/`24` | day detail sync               | `[op, day]`. `10` if BLE type is 0, **`24` for ours** (BLE type 1)                                                                                                                                                     |
 | `11`      | delete stored messages        | `[11]`                                                                                                                                                                                                                 |
 | `12`      | notification ✅                | see [Notifications](#notifications)                                                                                                                                                                                    |
-| `14`      | measure now                   | `[14, kind]`: 1 heart rate, 2 blood pressure, 4 SpO₂, 0 stop. **The K18 ignores it** (no reply, no reading), and the vendor app has no way to open its measure screens. Use `19` with `38` instead |
+| `14`      | measure now                   | `[14, kind]`: 1 heart rate, 2 blood pressure, 4 SpO₂, 0 stop. **The KW18 ignores it** (no reply, no reading), and the vendor app has no way to open its measure screens. Use `19` with `38` instead |
 | `15`      | 12/24 h                       | `[15, v]`: **1 = 12-hour**, 0 = 24-hour                                                                                                                                                                                |
 | `16`      | run real-time data            | `[16]`                                                                                                                                                                                                                 |
 | `17`      | sport history sync            | `[17]`                                                                                                                                                                                                                 |
 | `18`      | switch built-in face          | `[18, n]`. The app's screen for this is never opened (dead code)                                                                                                                                                       |
-| `19`      | auto measure                  | `[19,0,0,0,0, on, interval min]`. The vendor app always sent `on=1, 30`. ✅ With interval **1** the K18 starts measuring within about 80 s and keeps going, which is how our app measures on demand (then it restores the setting)                                                                                                                                                |
+| `19`      | auto measure                  | `[19,0,0,0,0, on, interval min]`. The vendor app always sent `on=1, 30`. ✅ With interval **1** the KW18 starts measuring within about 80 s and keeps going, which is how our app measures on demand (then it restores the setting)                                                                                                                                                |
 | `1A`      | language                      | `[1A, n]`: 0 English, 1 zh, 2 es, 3 fr, 4 de, 5 ja, 6 it, **7 pt**, 8 ru, 9 ar, 10 zh-TW, 11 ko, 12 th, 13 pl, 14 fa, 15 da, 16 fi, 17 nl, 18 cs, 19 ro, 20 nn, 21 sv, 22 sk, 23 tr, 24 uk, 25 el, 26 hu, 27 vi, 28 id |
 | `1B`      | raise-to-wake                 | `[1B, on, sh, sm, eh, em]` (the vendor's "BE16" is hour·256 + minute)                                                                                                                                                  |
 | `1C`      | alarm label                   | `[1C, slot, text…]` 18 bytes max. UTF-8 if BLE type 0, else UTF-16BE with BOM (**ours**: 8 characters)                                                                                                                 |
@@ -67,9 +67,9 @@ Complete list: every opcode `CommandManager` writes (audited 2026-12-12). "BE16"
 | `35`      | body temperature              | `[35, 01]`                                                                                                                                                                                                             |
 | `36`      | motion state                  | `[36, 00]`                                                                                                                                                                                                             |
 | `37`      | wake on touch                 | `[37, on, start BE16, end BE16]`                                                                                                                                                                                       |
-| `38`      | live readings                 | `[38, on, seconds]`. ✅ The K18 replies `[38, 01, seconds, HR, systolic, diastolic, SpO₂]` that often until `[38, 00]`. It reports the **last** reading and does not start one. The vendor app used it during runs |
+| `38`      | live readings                 | `[38, on, seconds]`. ✅ The KW18 replies `[38, 01, seconds, HR, systolic, diastolic, SpO₂]` that often until `[38, 00]`. It reports the **last** reading and does not start one. The vendor app used it during runs |
 
-Most of these are for other band models that share the app. Which ones the K18 firmware handles is unknown until tried.
+Most of these are for other band models that share the app. Which ones the KW18 firmware handles is unknown until tried.
 
 ## Notifications
 Three kinds of `12` packet, all with the same `id` in byte 1:
@@ -120,14 +120,14 @@ Opcode `1D`; byte 1 is 0 and byte 2 picks the part. The app sends city, then now
 | 6 | thunderstorm | | |
 
 ## Watch faces
-- **Switch built-in face:** `[18, n]`. The watch replies `18` on success. ❌ **The K18 ignores it** (2026-12-13: `18 00`–`18 02` sent, no reply, face unchanged). So the phone can't pick or lock the face.
+- **Switch built-in face:** `[18, n]`. The watch replies `18` on success. ❌ **The KW18 ignores it** (2026-12-13: `18 00`–`18 02` sent, no reply, face unchanged). So the phone can't pick or lock the face.
 - **Upload a picture** (`CustomBandScreenActivity`):
   1. Start: `[25, 01, time position, R, G, B (time colour), 01, 04, 00, 00, slot]`. The watch replies `25 01 … b6=1` meaning "send it".
   2. Data: the image as **RGB565, little-endian, row by row**, in packets `[25, 02, index BE16, 16 bytes]`. Each packet is written without response and goes out when the previous write completes.
   3. End: `[25, 00]`. A reply of `A5` means it failed.
 - **Picture sizes by screen size** (byte 12 of device info): 2 → 240 × 240, 3 → 128 × 128, 5 → 240 × 295, 7 → 240 × 280, other → 80 × 160. 0 = not supported.
 - **List faces:** `[25, 03]`. The watch replies one `25 03` packet per face: b2 time position, b3–5 colour, b7 type, b8 number, b9 pointer type, b10 index (0 = first).
-- **The K18 reports screen size 1 and custom face 0**, so the vendor app hides the whole face section for it. Screen size 1 isn't in the app's size table. ✅ Tried `[25 03]` on fw 0x0AF6: no reply at all, not even `A5`. Most likely the stock firmware has no handler for faces. With our own firmware, we can add one.
+- **The KW18 reports screen size 1 and custom face 0**, so the vendor app hides the whole face section for it. Screen size 1 isn't in the app's size table. ✅ Tried `[25 03]` on fw 0x0AF6: no reply at all, not even `A5`. Most likely the stock firmware has no handler for faces. With our own firmware, we can add one.
 - Not tried: `25 01` (start upload). If the firmware does handle it, it could erase flash, so it waits until the firmware is backed up ([[Firmware Backup]]).
 
 ## Replies / events (watch → phone)
@@ -149,10 +149,10 @@ Opcode `1D`; byte 1 is 0 and byte 2 picks the part. The app sends city, then now
 | `0C` ✅               | **firmware version = b1 + b2·256**, **b3–b8 = MAC** (not used by the app), band type = b10 + b9·256, BLE type b11, screen size b12, b13 blood pressure, b15 pair type, custom face b16, screen type b17, time display b18, wake on touch b19 |
 | `0F` ✅               | days that hold history: b1–4 = LE bit mask, bit n = n days ago (seen `0F 01 00 00 00` = today only). **Only answered after the clock was set on this connection** |
 | `24` ✅               | one 15-minute history slot, see [[#History]]. `A4 FF` = no data for that day                                                                        |
-| `17`                 | sport records. `97` = none (the K18 answers it, so it supports the command)                                                                         |
+| `17`                 | sport records. `97` = none (the KW18 answers it, so it supports the command)                                                                         |
 | `10`, `23`…          | history / sleep records of other models (parser: `service/SaveDataIntentService`)                                                                   |
-| `14`                 | live measurement: b2 heart rate, b3 systolic, b4 diastolic, b5 SpO₂ (read by the vendor's measure screens; not yet seen from the K18) |
-| `1F`                 | **reject call**: the vendor app hangs up the ringing call (Android 9 and older only). Ours hangs up with TelecomManager.endCall (Android 9+). Not yet seen from the K18                                                |
+| `14`                 | live measurement: b2 heart rate, b3 systolic, b4 diastolic, b5 SpO₂ (read by the vendor's measure screens; not yet seen from the KW18) |
+| `1F`                 | **reject call**: the vendor app hangs up the ringing call (Android 9 and older only). Ours hangs up with TelecomManager.endCall (Android 9+). Not yet seen from the KW18                                                |
 | `18`                 | face switched                                                                                                                                       |
 | `25`                 | face upload / face list (see above)                                                                                                                 |
 | `28`, `2A`, `2D`, `30`, `34`, `36` | setting acknowledgements / ECG data                                                                                    |
@@ -174,7 +174,7 @@ A record, all little-endian:
 | b7–8 | distance |
 | b9–10 | kcal |
 | b11–14 | sleep: 2 bits per minute, low bits first, 4 minutes per byte (3 in b14) = 15 minutes. 0 awake, 1 light, 2 restless, 3 deep. All zero = no sleep |
-| b15 | blood sugar (0 on the K18) |
+| b15 | blood sugar (0 on the KW18) |
 | b16 | heart rate |
 | b17 / b18 | systolic / diastolic |
 | b19 | SpO₂ % |

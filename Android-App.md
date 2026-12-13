@@ -1,8 +1,8 @@
 # Android app: RetroWatch
 
-Back to [[K18 Overview|Home]] · Protocol reference: [[BLE Protocol]]
+Back to [[KW18 Overview|Home]] · Protocol reference: [[BLE Protocol]]
 
-Code: `K18\android\` (repo `pegacha/k18-retrowatch`). Package `io.github.pegacha.retrowatch`.
+Code: `android\` (repo `pegacha/kw18-retrowatch`). Package `io.github.pegacha.retrowatch`.
 Works with the **stock firmware**: no custom firmware is needed for this first version.
 
 ## Stack
@@ -100,7 +100,7 @@ Icons are Flaticon's, by juicy_fish (solid style), for the tabs and each section
 - Camera keys are ignored: the app has no camera screen.
 
 ## Measure now, notification apps, charging
-- **Measure**: the K18 ignores the measure command (`14`), so the app turns on auto-measure every minute and live readings (`38 01 05`); the watch takes a reading within about 80 s. See `LiveMeasurement` above.
+- **Measure**: the KW18 ignores the measure command (`14`), so the app turns on auto-measure every minute and live readings (`38 01 05`); the watch takes a reading within about 80 s. See `LiveMeasurement` above.
 - **Choose apps** (on the notification card): every app that has posted a notification is listed with a switch. New apps are on until switched off. App names need the `<queries>` entry for launcher apps.
 - The battery level says "charging" once the watch reports it (`0B xx 01`). It is cleared on disconnect, so an old level never looks current.
 
@@ -112,7 +112,7 @@ Icons are Flaticon's, by juicy_fish (solid style), for the tabs and each section
 
 ## Calls, Do Not Disturb, export
 - Ringing calls reach the watch as call notifications (before build-28 they were dropped as "ongoing"). Detected by `EXTRA_CALL_TYPE` on Android 14+, by a full-screen intent before that.
-- The watch's reject key (`1F`) hangs up via `CallRejecter`, once ANSWER_PHONE_CALLS is allowed from the Phone tab. Not yet seen from the K18.
+- The watch's reject key (`1F`) hangs up via `CallRejecter`, once ANSWER_PHONE_CALLS is allowed from the Phone tab. Not yet seen from the KW18.
 - **Do Not Disturb:** a notification is skipped if the phone's DND silences it (`Ranking.matchesInterruptionFilter`), so DND exceptions still come through.
 - **Export:** Phone → Your data writes every 15-minute slot as CSV (0 written as empty).
 
@@ -133,10 +133,10 @@ The **Settings** tab:
 The settings are saved on the phone and sent when saved and again after every connection, like the vendor app did. **Nothing is sent until they have been saved once**, so installing the app doesn't overwrite what was set on the watch. The watch doesn't acknowledge these commands, so the only check is looking at the watch.
 
 ## Sleep as Android
-Uses its public **Intent API** (docs: `urbandroid-team/sleep-docs` on GitHub, `devs/intent_api.md`; the docs website has a broken certificate). Its **wearable add-on API** would also let the watch feed sleep tracking, but Urbandroid must whitelist the app's package first (email support@urbandroid.org), and the K18 can't stream motion data anyway.
+Uses its public **Intent API** (docs: `urbandroid-team/sleep-docs` on GitHub, `devs/intent_api.md`; the docs website has a broken certificate). Its **wearable add-on API** would also let the watch feed sleep tracking, but Urbandroid must whitelist the app's package first (email support@urbandroid.org), and the KW18 can't stream motion data anyway.
 
 - **Ringing:** on `com.urbandroid.sleep.alarmclock.ALARM_ALERT_START_AUTO` the watch gets a "Wake up" notification and buzzes (`04 01`) every 15 s for up to 10 min. `ALARM_ALERT_DISMISS_AUTO` / `ALARM_SNOOZE_CLICKED_ACTION_AUTO` stop it. These events only reach receivers registered at runtime, which is fine because the watch service keeps the app running.
-- **Answering from the watch** while it rings: "find phone" or music **next** sends `ALARM_SNOOZE`; music **play/pause** sends `ALARM_DISMISS_CAPTCHA`. Both are explicit to `com.urbandroid.sleep`, hence the `<queries>` entry in the manifest. The K18 shows no music menu, so in practice only "find phone" (snooze) works from the watch. At other times the keys do their usual job.
+- **Answering from the watch** while it rings: "find phone" or music **next** sends `ALARM_SNOOZE`; music **play/pause** sends `ALARM_DISMISS_CAPTCHA`. Both are explicit to `com.urbandroid.sleep`, hence the `<queries>` entry in the manifest. The KW18 shows no music menu, so in practice only "find phone" (snooze) works from the watch. At other times the keys do their usual job.
 - **Backup alarm:** Android's next alarm clock, if Sleep as Android set it and it's under 23 h away, goes into watch alarm 5 with the label "Sleep". It's refreshed on every connection, whenever the next alarm changes, after each dismiss or snooze, and every 30 min. The watch rings at the alarm's set time (no smart wake-up). A switch in **Settings → Alarms** turns it off and gives alarm 5 back. Android only reveals the soonest alarm of all apps, so the last seen Sleep as Android time is remembered and kept while another app's earlier alarm hides it.
 
 ## Updates
@@ -148,14 +148,14 @@ The goal: ask Claude for an app change from anywhere, and the phone installs it 
 4. After the update Android restarts nothing, so `StartupReceiver` (MY_PACKAGE_REPLACED) restarts the watch connection.
 
 Setup and limits:
-- Builds are signed with a key kept **outside the repo** in a `k18-signing` folder next to the repo (a copy of the debug key the phone already had). Lose it and the phone refuses updates until the app is reinstalled.
+- Builds are signed with a key kept **outside the repo** in a `kw18-signing` folder next to the repo (a copy of the debug key the phone already had). Lose it and the phone refuses updates until the app is reinstalled.
 - The phone must allow **Install unknown apps** for RetroWatch once (the **Allow updates** button on the updates card).
 - The first self-update after an adb install asks for a tap (a notification). From then on the app owns its updates and Android 12+ installs them silently.
 - Publishing needs the GitHub CLI logged in on the PC (`gh auth login`, done 2026-12-13).
 
 ## Build
 ```powershell
-cd K18\android
+cd android                       # from the repo folder
 .\gradlew :protocol:test        # no Android SDK needed
 .\gradlew :app:testDebugUnitTest # battery forecast tests
 .\gradlew :app:assembleDebug    # needs the Android SDK

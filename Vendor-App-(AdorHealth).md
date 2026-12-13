@@ -1,6 +1,6 @@
 # Vendor app: AdorHealth
 
-Back to [[K18 Overview|Home]]
+Back to [[KW18 Overview|Home]]
 
 |                  |                                                                    |
 | ---------------- | ------------------------------------------------------------------ |
@@ -10,8 +10,8 @@ Back to [[K18 Overview|Home]]
 | Signer           | `CN=adorone`, cert from 2017-12-05, SHA-256 `7F:5E:02:CB:…:5F:5F`  |
 | APK SHA-256      | `7C3DC55AB12D40662D990EA25D45CC1158651A616D0AF58C9CC2F6CC447CEFD5` |
 | Size             | 214 MB (mostly AMap map SDK native libs)                           |
-| Local copy       | `K18\vendor_apk\AdorHealth_2.0.60.apk` (not in git)                |
-| Decompiled       | `K18\decompiled\adorhealth_2.0.60` (jadx 1.5.7, not in git)        |
+| Local copy       | `vendor_apk\AdorHealth_2.0.60.apk` (not in git)                |
+| Decompiled       | `decompiled\adorhealth_2.0.60` (jadx 1.5.7, not in git)        |
 
 ## Key classes (`sources/com/adorone/…`)
 | File | What's in it |

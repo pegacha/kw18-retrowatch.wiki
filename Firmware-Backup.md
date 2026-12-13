@@ -1,6 +1,6 @@
 # Firmware backup
 
-Back to [[K18 Overview|Home]]
+Back to [[KW18 Overview|Home]]
 
 > [!important] Back up the stock firmware before ANY firmware write. It exists nowhere else (see [[Vendor App (AdorHealth)]]).
 
@@ -25,7 +25,7 @@ Telink chips have a single-wire debug interface (**SWS**) that can read and writ
 1. Open the watch and find the pads: **SWS, GND, VCC 3.3 V** (RST helps).
 2. Wire a **3.3 V USB-UART adapter** (CH340 / CP2102 / FT232) to SWS through a resistor (wiring per pvvx's TLSR programming tools).
 3. Read the full flash **twice**, and check that both dumps hash the same.
-4. Save it to `K18\backup\` (committed to git) **and** a second place off this PC.
+4. Save it to `backup\` (committed to git) **and** a second place off this PC.
 
 The same setup is our **unbrick/recovery path** for custom firmware.
 

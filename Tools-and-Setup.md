@@ -1,19 +1,19 @@
 # Tools and setup
 
-Back to [[K18 Overview|Home]]
+Back to [[KW18 Overview|Home]]
 
 ## Installed
 | Tool | Where |
 |---|---|
-| Ghidra 12.1.4 | `K18\ghidra_12.1.4_PUBLIC` (not in git) |
+| Ghidra 12.1.4 | `ghidra_12.1.4_PUBLIC` (not in git) |
 | JDK 21 (Temurin) | default install location |
-| jadx 1.5.7 | `K18\tools\jadx\bin\jadx-gui.bat` (not in git) |
+| jadx 1.5.7 | `tools\jadx\bin\jadx-gui.bat` (not in git) |
 | adb (platform-tools 37) | winget, on PATH in new shells |
-| Python 3.14 + venv with `bleak` | `K18\.venv` |
+| Python 3.14 + venv with `bleak` | `.venv` |
 | git | system |
-| BT dongle | on this PC, used by k18tool |
+| BT dongle | on this PC, used by kw18tool |
 | Android SDK | `%USERPROFILE%\Android\Sdk`: cmdline-tools, platform-tools 37, build-tools 37.0.0, platforms 36 / 37.0 / 37.1. Licenses accepted 2026-12-12 |
-| Gradle 9.9.4 | `K18\tools\gradle` (only used to generate the wrapper; not in git) |
+| Gradle 9.9.4 | `tools\gradle` (only used to generate the wrapper; not in git) |
 
 ## Still to get
 - Android Studio, optional (`winget install Google.AndroidStudio`). Point it at the SDK above
@@ -21,15 +21,15 @@ Back to [[K18 Overview|Home]]
 - Hardware for SWS: see [[Firmware Backup]]
 - Phone: **nRF Connect** (already have). Enable *Bluetooth HCI snoop log* in Developer options for sniffing
 
-## k18tool (PC test console)
-Talks to the watch over the PC's Bluetooth. Code is in `K18\tools\k18tool\`:
+## kw18tool (PC test console)
+Talks to the watch over the PC's Bluetooth. Code is in `tools\kw18tool\`:
 - `protocol.py`: UUIDs, opcodes, packet builders and reply decoding (no Bluetooth code)
 - `watch.py`: BLE connection (bleak)
 - `cli.py`: interactive console
 
-Run from `K18\tools`:
+Run from `tools`:
 ```powershell
-..\.venv\Scripts\python -m k18tool
+..\.venv\Scripts\python -m kw18tool
 ```
 Add the watch's address (e.g. `AA:BB:CC:11:22:33`) to skip scanning. Disconnect nRF Connect / the phone first: the watch takes only one connection.
 

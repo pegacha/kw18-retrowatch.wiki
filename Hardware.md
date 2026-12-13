@@ -7,7 +7,7 @@ Back to [[K18 Overview|Home]]
 |---|---|
 | Name on box / watch | K18 |
 | BLE advertised name | **KW18** |
-| MAC | `A5:48:E3:96:D5:3F` |
+| MAC | unique to each watch (stand-in used in these notes: `AA:BB:CC:11:22:33`) |
 | Chip | **Telink TLSR82xx** (likely TLSR8251/8253/8258), identified from the OTA service UUID |
 | Flash | unknown, probably 512 KB internal. Confirm when opened |
 | Stock firmware version | **2806 (0x0AF6)**, band type **24**, BLE type 1, screen size 1 (from opcode `0C`) |

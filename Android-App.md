@@ -148,7 +148,7 @@ The goal: ask Claude for an app change from anywhere, and the phone installs it 
 4. After the update Android restarts nothing, so `StartupReceiver` (MY_PACKAGE_REPLACED) restarts the watch connection.
 
 Setup and limits:
-- Builds are signed with a key kept **outside the repo** at `Henrique\k18-signing\` (a copy of the debug key the phone already had). Lose it and the phone refuses updates until the app is reinstalled.
+- Builds are signed with a key kept **outside the repo** in a `k18-signing` folder next to the repo (a copy of the debug key the phone already had). Lose it and the phone refuses updates until the app is reinstalled.
 - The phone must allow **Install unknown apps** for RetroWatch once (the **Allow updates** button on the updates card).
 - The first self-update after an adb install asks for a tap (a notification). From then on the app owns its updates and Android 12+ installs them silently.
 - Publishing needs the GitHub CLI logged in on the PC (`gh auth login`, done 2026-12-13).
@@ -160,12 +160,12 @@ cd K18\android
 .\gradlew :app:testDebugUnitTest # battery forecast tests
 .\gradlew :app:assembleDebug    # needs the Android SDK
 ```
-The SDK lives at `C:\Users\Pegacha\Android\Sdk`. `android/local.properties` (not in git) points at it.
+The SDK lives at `%USERPROFILE%\Android\Sdk`. `android/local.properties` (not in git) points at it.
 
 ## Status
 - [x] Protocol module + tests pass (11 tests)
 - [x] App compiled (`app/build/outputs/apk/debug/app-debug.apk`)
-- [x] Installed on the phone (POCO F6, Android 16). HyperOS needs **Developer options → Install via USB** and a tap on the phone for every adb install
+- [x] Installed on the phone (Android 16, HyperOS). HyperOS needs **Developer options → Install via USB** and a tap on the phone for every adb install
 - [x] ✅ 2026-12-12: pairs and connects. On connect it set the clock and read firmware 2806 and battery 39 %. Vibrate, the test notification and a real **WhatsApp** notification all reached the watch
 - [x] Weather sends from IPMA (✅ 2026-12-12: the packets went out, the card shows the report)
 - [x] ✅ Weather shows on the watch's screen

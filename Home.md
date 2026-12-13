@@ -24,6 +24,6 @@ A Casio-look retro smartwatch ("K18", advertises as **KW18**). It became e-waste
 - [[Log]]: dated findings
 
 ## Where things are
-- Code repo (git): `C:\Users\Pegacha\Desktop\Henrique\K18` → GitHub `pegacha/k18-retrowatch` (public), kept in sync
+- Code: GitHub `pegacha/k18-retrowatch` (public)
 - GitHub wiki: a copy of these notes, published with `tools/sync_wiki.py`
-- These notes: `HenriqueNotas\K18`
+- These notes: an Obsidian vault kept off GitHub; `tools/sync_wiki.py` finds it through `.vault-path`

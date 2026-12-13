@@ -68,7 +68,7 @@ Back to [[K18 Overview|Home]]. Newest first.
 - Fixed a reconnect storm after a reinstall by waiting longer between retries.
 
 ## 2026-12-12 (evening): RetroWatch running on the phone ✅
-- Installed on the POCO F6. Pairs, sets the clock, reads firmware, battery and steps.
+- Installed on the test phone. Pairs, sets the clock, reads firmware, battery and steps.
 - Vibrate, the test notification and a forwarded WhatsApp notification all worked on the watch.
 
 ## 2026-12-12 (evening): full command audit, weather, watch faces, app builds

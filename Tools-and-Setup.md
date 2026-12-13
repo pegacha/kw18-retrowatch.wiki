@@ -6,13 +6,13 @@ Back to [[K18 Overview|Home]]
 | Tool | Where |
 |---|---|
 | Ghidra 12.1.4 | `K18\ghidra_12.1.4_PUBLIC` (not in git) |
-| JDK 21 (Temurin) | `C:\Program Files\Eclipse Adoptium\jdk-21.0.13.10002-hotspot` |
+| JDK 21 (Temurin) | default install location |
 | jadx 1.5.7 | `K18\tools\jadx\bin\jadx-gui.bat` (not in git) |
 | adb (platform-tools 37) | winget, on PATH in new shells |
 | Python 3.14 + venv with `bleak` | `K18\.venv` |
 | git | system |
 | BT dongle | on this PC, used by k18tool |
-| Android SDK | `C:\Users\Pegacha\Android\Sdk`: cmdline-tools, platform-tools 37, build-tools 37.0.0, platforms 36 / 37.0 / 37.1. Licenses accepted 2026-12-12 |
+| Android SDK | `%USERPROFILE%\Android\Sdk`: cmdline-tools, platform-tools 37, build-tools 37.0.0, platforms 36 / 37.0 / 37.1. Licenses accepted 2026-12-12 |
 | Gradle 9.9.4 | `K18\tools\gradle` (only used to generate the wrapper; not in git) |
 
 ## Still to get
@@ -31,7 +31,7 @@ Run from `K18\tools`:
 ```powershell
 ..\.venv\Scripts\python -m k18tool
 ```
-Add the address (e.g. `A5:48:E3:96:D5:3F`) to skip scanning. Disconnect nRF Connect / the phone first: the watch takes only one connection.
+Add the watch's address (e.g. `AA:BB:CC:11:22:33`) to skip scanning. Disconnect nRF Connect / the phone first: the watch takes only one connection.
 
 Commands: `info`, `battery`, `time`, `find on|off`, `hours 12|24`, `notify <type> <text>`, `activity`, `raw <hex>`, `help`, `quit`.
 OTA is intentionally not exposed.

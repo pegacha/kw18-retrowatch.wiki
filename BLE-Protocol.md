@@ -152,7 +152,7 @@ Opcode `1D`; byte 1 is 0 and byte 2 picks the part. The app sends city, then now
 | `17`                 | sport records. `97` = none (the K18 answers it, so it supports the command)                                                                         |
 | `10`, `23`…          | history / sleep records of other models (parser: `service/SaveDataIntentService`)                                                                   |
 | `14`                 | live measurement: b2 heart rate, b3 systolic, b4 diastolic, b5 SpO₂ (read by the vendor's measure screens; not yet seen from the K18) |
-| `1F`                 | **reject call**: the vendor app hangs up the ringing call (Android 9 and older only)                                                |
+| `1F`                 | **reject call**: the vendor app hangs up the ringing call (Android 9 and older only). Ours hangs up with TelecomManager.endCall (Android 9+). Not yet seen from the K18                                                |
 | `18`                 | face switched                                                                                                                                       |
 | `25`                 | face upload / face list (see above)                                                                                                                 |
 | `28`, `2A`, `2D`, `30`, `34`, `36` | setting acknowledgements / ECG data                                                                                    |

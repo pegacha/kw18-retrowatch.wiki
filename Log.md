@@ -32,6 +32,7 @@ Back to [[K18 Overview|Home]]. Newest first.
   - About 18:00 the watch connected once held against the phone, so a weak signal plays a part.
   - Face switching `18 n` tried: no reply and no change on the K18, so a "lock watch face" setting isn't possible with the stock firmware.
   - Find phone tried twice more (about 17:50 and 18:02): both times the watch wasn't connected, so still untested. The connection is the blocker.
+  - Added (build-28): calls on the watch with reject, Do Not Disturb, low-battery alert, CSV export. Icons: juicy_fish "incoming call" 9722896 and "download file" 6402129, credited in the README.
   - The link drops a lot: status 8 after 17–27 s (once before the app had sent anything), then runs of status 62. It then held for 6+ minutes. The watch asks for a 5 s supervision timeout. From the PC it advertises faintly (-88 dBm). Possibly the watch's firmware or radio; the phone's Wi-Fi on 2.4 GHz may add to it. Unproven.
   - Found: an earlier alarm from another app switched off the Sleep as Android copy on the watch. Fixed.
 

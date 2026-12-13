@@ -26,6 +26,8 @@ Back to [[K18 Overview|Home]]. Newest first.
   - Evening: the watch mostly wouldn't connect (status 62 from about 17:24, one 10 s link at 17:35, also after an app restart), so Find phone couldn't be tried. It shows no music menu.
   - Added: "Connected" in the top pill, pull down to refresh/reconnect, and an Appearance screen modelled on Morphe's (builds 24–26).
   - Turning the phone's Bluetooth off and on brought the watch back (17:44). But with Bluetooth off the app kept showing "Connected" (Android sends no disconnect then), and a write into the dead link crashed it (DeadObjectException). Build-27 follows the Bluetooth switch (shows "Bluetooth off", reconnects when on) and no longer crashes. ✅ Confirmed on the phone.
+  - Find phone pressed on the watch at about 17:50: **no `06` arrived**. The link dropped (status 8) around then, so untested still.
+  - **Why reconnects fail fast:** Android's Bluetooth log shows the link layer connecting (30 ms interval), then 160 ms later "Failed to read remote features: HCI_ERR_CONN_FAILED_ESTABLISHMENT" (status 62). The watch doesn't answer after the connection forms. Watch side (firmware/radio). Toggling the phone's Bluetooth has twice brought it back at once; unclear why. Other apps also hold pending connections to it (conn_id 44, 59, 60 alongside ours).
   - The link drops a lot: status 8 after 17–27 s (once before the app had sent anything), then runs of status 62. It then held for 6+ minutes. The watch asks for a 5 s supervision timeout. From the PC it advertises faintly (-88 dBm). Possibly the watch's firmware or radio; the phone's Wi-Fi on 2.4 GHz may add to it. Unproven.
   - Found: an earlier alarm from another app switched off the Sleep as Android copy on the watch. Fixed.
 

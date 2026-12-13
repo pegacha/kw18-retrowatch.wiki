@@ -34,6 +34,7 @@ Back to [[KW18 Overview|Home]]. Newest first.
   - Find phone tried twice more (about 17:50 and 18:02): both times the watch wasn't connected, so still untested. The connection is the blocker.
   - Added (build-28): calls on the watch with reject, Do Not Disturb, low-battery alert, CSV export. Icons: juicy_fish "incoming call" 9722896 and "download file" 6402129, credited in the README.
   - Added (build-29): battery logging with chart, 7-day history and run-out forecast. Icon: juicy_fish "battery level" 5556157.
+  - Searched listings of this watch for other apps. Most name none; one seller (AROAQ on Noon) says **FitCloudPro**, with slightly different specs (BT 5.0, 170 mAh). Runton Technology is only an exporter. Details in [[Hardware]].
   - Retried the Adorone firmware server: still dead from 26 countries and from inside mainland China, all ports. No newer app or other host. Details in [[Firmware Backup]]. The chip dump over SWS stays the only way to get the stock firmware.
   - Renamed everything from K18 to **KW18**, the real model name: GitHub repo `pegacha/kw18-retrowatch` (old address redirects), PC tool `kw18tool`, these notes, the app's texts. Photo of the watch at the top of the README and this wiki.
   - The link drops a lot: status 8 after 17–27 s (once before the app had sent anything), then runs of status 62. It then held for 6+ minutes. The watch asks for a 5 s supervision timeout. From the PC it advertises faintly (-88 dBm). Possibly the watch's firmware or radio; the phone's Wi-Fi on 2.4 GHz may add to it. Unproven.

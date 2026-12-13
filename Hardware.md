@@ -33,3 +33,16 @@ Back to [[KW18 Overview|Home]]
 - [ ] Photograph the PCB: chip markings, any external flash, battery spec
 - [ ] Find the test pads: **SWS**, GND, VCC (3.3 V), RST, and maybe UART TX/RX
 - [ ] Identify the display (segment LCD? driver chip?), buttons, vibration motor, sensors
+
+## Listings and other apps (checked 2026-12-13)
+"KW18" is used by several unrelated watches. The **KingWear KW18** is round, MediaTek, with SIM/phone support; it pairs with FunDo Wear or LinkTo Health. That is not ours. Only listings whose photos show our "Full metal body" case count:
+
+| Seller / listing | App named | Notes |
+|---|---|---|
+| Our watch | AdorHealth (`com.adorone`) | Telink, 0x56FF protocol, server dead |
+| Newegg (brand ZOSKVEE, seller WNYStore), "KW18 IP67 0.96 inch Steel Watchband" | none | 0.96" 80×160, 160 mAh, magnetic charging, BT 4.1. Black, silver and gold |
+| Shenzhen Runton Technology (made-in-china.com), two KW18 listings | none ("Weather: Need App") | Same specs; zinc-alloy case, steel back. Runton sells headsets, power banks, tablets and more, so it's an exporter, not the maker |
+| Noon UAE/KSA, brand **AROAQ** "KW18 Men Smart Watches" | **"App: fit cloud pro"** (FitCloudPro) | Same case and faces in photos, but lists BT 5.0, 170 mAh, "only single button, no touch". Noon also files AROAQ under "Wearfit Pro". Could be a different board in the same case |
+| bol.com manual for an unnamed AdorHealth watch | AdorHealth | A different model (music control, mindfulness), same app |
+
+The case back carries only generic text (no model, no FCC ID). The maker is still unknown.

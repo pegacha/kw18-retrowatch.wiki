@@ -191,9 +191,9 @@ Captured:
 -> 2C      <- 2C 1D 00 4B 57 31 38 …   device name "KW18"
 ```
 
-## Captured on the real watch (2026-12-12, fw 0x0AF6)
+## Captured on the real watch (2026-12-12, fw 0x0AF6, MAC replaced by a stand-in)
 ```
--> 0C 00…            <- 0C F6 0A A5 48 E3 96 D5 3F 00 18 01 01 00 00 00 00 00 00 00
+-> 0C 00…            <- 0C F6 0A AA BB CC 11 22 33 00 18 01 01 00 00 00 00 00 00 00
 -> 01 17 8E 1D 6B 2D  <- 01 17 8E 1D 6B 2D 00…          (time echo)
 -> 03 00…            <- 03 64 8E 1D 6B 00 00 00 …       (0 steps, nothing recorded)
 ```

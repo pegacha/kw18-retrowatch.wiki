@@ -41,16 +41,27 @@ Kotlin 2.4.21 · AGP 9.5.3 · Gradle 9.9.4 · Jetpack Compose (BOM 2026.12.00) �
 | `ui` | `NotificationAppsScreen`, `HealthPrivacyActivity` | the app list (opened from Phone) and the page Health Connect shows |
 
 ## Screens
-Setup comes first and has no tabs: permissions, then pairing. After that, a bottom bar with four tabs, each a scrolling list of titled sections:
+Setup comes first and has no tabs: permissions, then pairing. After that, four tabs on a floating bar, each a scrolling list of titled sections:
 
 | Tab | Sections |
 |---|---|
-| **Today** | Activity (steps, distance, calories, last measurement) · Measure now · Last night · Steps this week |
+| **Today** | Steps today (gradient card, with distance and calories) · Last measured · Measure now · Last night · Steps this week |
 | **Watch** | Connection (status, battery, firmware, clock) · Try it (vibrate, test notification, set clock) · Weather · Forget this watch |
-| **Settings** | Display · Alarms · Reminders · Health · You · App updates. A save bar appears at the top only while there are unsaved watch-setting changes |
+| **Settings** | Display · Alarms · Reminders · Health · You · App updates · About (credits). A save pill appears at the top only while there are unsaved watch-setting changes |
 | **Phone** | Notifications (+ **Choose apps**) · Health Connect |
 
 Icons come from `material-icons-core` (heart, info, gear, phone).
+
+**Look** (2026-12-13, modelled on the Morphe app's screenshots, written from scratch: Morphe is GPLv3 and its name and logo are trademarks):
+- RetroWatch's own blue/teal palette in light and dark (`ui/theme/Theme.kt`), not the wallpaper colours.
+- A dark background with four large, faint circles drifting slowly (`AppBackground`).
+- A floating rounded tab bar; the selected tab is an outlined pill (`FloatingBar`).
+- Sections are rounded panels with a thin accent outline (`Panel`); the step count sits on a gradient card (`HighlightCard`).
+- Each tab has a big bold title and a connection and battery pill (`ScreenHeader`, `StatusPill`).
+- Things that can be pressed shrink a little while held (`pressableClick`).
+- Gotcha: a see-through `Surface` colour doesn't match any theme colour, so Compose falls back to black text. Panels and the background set their text colour explicitly.
+
+**App icon:** Flaticon's "watch" by juicy_fish (free licence: credit required, may be modified, not as a trademark unless changed into new content). It's white on the app's gradient, as an adaptive icon with a monochrome layer. Credit: Settings → About and the README, worded and linked as Flaticon asks ("Casio icons created by juicy_fish - Flaticon", flaticon.com/free-icons/casio). The original PNG is not in the repo.
 
 ## Behaviour notes
 - Commands are written **without response** (required by the watch).
@@ -58,6 +69,8 @@ Icons come from `material-icons-core` (heart, info, gear, phone).
 - Notifications use the vendor's type for 20 known apps (full table in [[BLE Protocol]]). Everything else goes as SMS, the only type confirmed to show; the vendor sends OTHER (100) instead. Calls use CALL.
 - Emoji are stripped from notification titles and text (`WatchText.removeEmoji`): the watch shows them as empty boxes. Accents are kept.
 - If a connection keeps dropping, reconnects wait 1 s, 2 s, 4 s… up to 30 s. Without that it spun ~25 times in 100 ms after a reinstall.
+- A dropped GATT object is **closed and replaced** on the next try, with only one retry scheduled at a time. Calling `connect()` again on the old autoConnect object stacked up requests that all failed together (status 62 every 200 ms). Fixed 2026-12-13.
+- GATT operations take the callback's own `BluetoothGatt`: when the link is still up, Android reports "connected" and "services found" before `connectGatt()` returns.
 - OTA is deliberately not in the app until the firmware is backed up ([[Firmware Backup]]).
 
 ## Weather
@@ -83,6 +96,7 @@ Icons come from `material-icons-core` (heart, info, gear, phone).
 ## Health Connect
 - After every history sync (and when the app opens), the slots since the last copy, minus one day, go to Health Connect: steps, distance (m), active calories, heart rate, blood pressure, SpO₂, and one sleep session per night with stages (restless counts as "sleeping"). The first copy covers 30 days.
 - Each record's id is fixed per slot or night (`steps-2026-12-12T18:45`, `sleep-2026-12-13`), and its version grows with the value. Health Connect replaces a record when the version is higher, so re-sending doesn't create duplicates.
+- **Google Health** (the renamed Fitbit app) reads all of these from Health Connect except blood pressure, once it's turned on in Google Health: Connections → Partner apps → Sync your favorite health apps. The Phone tab says so.
 - **Write permissions only.** `HealthPrivacyActivity` is the page Health Connect shows about this. Health Connect needs it (an intent filter up to Android 13, an activity alias from 14).
 
 ## Watch settings
@@ -132,7 +146,9 @@ The SDK lives at `C:\Users\Pegacha\Android\Sdk`. `android/local.properties` (not
 - [x] Weather sends from IPMA (✅ 2026-12-12: the packets went out, the card shows the report)
 - [x] ✅ Weather shows on the watch's screen
 - [x] Self-update built. First release **build-13** published 2026-12-13 and ✅ installed by the phone from build 5
-- [ ] History sync, find phone and music keys: built and unit-tested, not yet tried on the phone
+- [x] ✅ 2026-12-13: history sync on the phone. `0F 03` = data for today and yesterday; the 12:15 slot decoded to heart rate 75, blood pressure 117/73, SpO₂ 98 %, as shown in the app
+- [ ] Find phone and music keys: built and unit-tested, not yet tried on the phone
 - [ ] Watch settings: built and unit-tested, not yet tried on the watch
 - [ ] Sleep as Android alarm: built, not yet tried
-- [ ] Measure now, notification apps, Health Connect: built, not yet tried
+- [ ] Measure now: `14 01` went out and the countdown ran, but the watch dropped the link 6 s later (status 8) and stayed hard to reach. Retry, and check what the watch screen shows while measuring
+- [ ] Notification apps, Health Connect: built, not yet tried

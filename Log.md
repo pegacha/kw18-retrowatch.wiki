@@ -6,6 +6,14 @@ Back to [[K18 Overview|Home]]. Newest first.
 - GitHub CLI logged in on the PC. Published **build-13** (all of 2026-12-12's work, tabs included) as a GitHub release. ✅ The phone updated itself from build 5.
 - Release notes no longer carry the Co-Authored-By line.
 - **build-15:** App updates moved from the Phone tab to the end of Settings.
+- Looked at Notify for Mi Band's features → list of what the K18 can support (notification rules, call rules, button actions, calendar reminders, lost-phone alarm…). Not built yet.
+- Custom watch faces: the stock firmware doesn't answer `25 03`; the upload start (`25 01`) waits for a firmware backup.
+- **Google Health** reads what RetroWatch writes to Health Connect, except blood pressure → [[Android App]].
+- **Restyle** modelled on the Morphe app → [[Android App]]. First install showed black text on the dark panels; fixed.
+- **Tested with the phone on adb and the watch on the wrist:** ✅ history sync works on real data. Measure now sent `14 01`, then the watch dropped the link (status 8).
+- Found and fixed two reconnect bugs (stacked autoConnect requests; a race when the link was still up) → [[Android App]]. After the fix the phone connected, but the watch never answered the first handshake and timed out, repeatedly. Maybe the measurement was still running. ADB then went off, so it's unconfirmed.
+- **App icon** from Flaticon (juicy_fish), credited in Settings → About and the README.
+- **build-18** published with all of the above.
 
 ## 2026-12-12 (night): tabs
 - The app is now four tabs on a bottom bar (Today, Watch, Settings, Phone) instead of one long page of cards → [[Android App]]. Not seen on a device yet.

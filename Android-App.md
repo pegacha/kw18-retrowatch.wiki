@@ -18,7 +18,7 @@ Kotlin 2.4.21 · AGP 9.5.3 · Gradle 9.9.4 · Jetpack Compose (BOM 2026.12.00) �
 | Package | Class | Role |
 |---|---|---|
 | (root) | `RetroWatchApplication` | creates the app-wide objects (no DI framework) |
-| `ble` | `WatchConnection` | GATT connection. One operation at a time; autoConnect for reconnection |
+| `ble` | `WatchConnection` | GATT connection. One operation at a time; autoConnect for reconnection; `connectNow` for a direct attempt; follows the Bluetooth switch (`BLUETOOTH_OFF` state) |
 | `ble` | `WatchScanner` | scans for the `0x56FF` service |
 | `watch` | `WatchManager` | owns the connection and the status. On every connect: time sync → device info → activity → battery |
 | `service` | `WatchService` | foreground service (`connectedDevice`) that keeps the connection alive |
@@ -30,30 +30,41 @@ Kotlin 2.4.21 · AGP 9.5.3 · Gradle 9.9.4 · Jetpack Compose (BOM 2026.12.00) �
 | `phone` | `WatchEventHandler` | "find phone" rings the phone (alarm sound, up to 30 s); music keys control playback and volume |
 | `settings` | `WatchSettings`, `WatchSettingsStore`, `WatchSettingsSync` | the watch's settings, stored on the phone and sent to the watch |
 | `sleepasandroid` | `SleepAsAndroidAlarm` | buzzes the watch while a Sleep as Android alarm rings, snooze/dismiss from the watch, copies its next alarm to watch alarm 5 |
-| `watch` | `LiveMeasurement` | "Measure now": one measurement at a time, stopped after 60 s |
+| `watch` | `LiveMeasurement` | "Measure now": auto-measure every minute plus live readings (`38`) until values change, then restores the user's settings; up to 120 s |
 | `notifications` | `NotificationApps` | apps seen posting notifications, and which are muted |
 | `health` | `HealthConnectExport` | copies the history into Health Connect after each sync |
+| `history` | `HistoryCsv` | writes all history slots as CSV (Phone → Your data) |
+| `battery` | `BatteryLog`, `BatteryLogger` | stores watch battery levels in `battery.db` (every change, every 15 min while connected, 90 days kept) |
+| `battery` | `BatteryAnalysis` | pure: splits readings into discharges, forecasts run-out time and daily use, sums the last 7 days. Unit-tested in `app/src/test` |
+| `phone` | `PhoneOptions`, `PhoneOptionsStore` | phone-side switches: follow Do Not Disturb, calls on the watch, low-battery alert |
+| `phone` | `CallRejecter` | hangs up the ringing call when the watch sends `1F` (TelecomManager.endCall, ANSWER_PHONE_CALLS, Android 9+) |
+| `phone` | `BatteryAlert` | phone notification when the watch is at 15 % or less, once per discharge |
+| `appearance` | `Appearance`, `AppearanceStore` | theme mode, colour style, accent, pure black, outlines, background pattern, parallax |
 | `update` | `AppUpdater`, `ReleaseChecker`, `UpdateInstaller`, `InstallResultReceiver` | self-update from GitHub releases, see [[#Updates]] |
 | `service` | `StartupReceiver` | restarts the watch connection after a reboot or an update |
 | `data` | `WatchPreferences`, `Permissions` | saved watch address; runtime permission sets per Android version |
 | `ui` | `MainActivity`, `MainScreen`, `MainViewModel` | setup (permissions → pair), then four tabs on a bottom bar, see [[#Screens]] |
 | `ui` | `TodayTab`, `WatchTab`, `SettingsTab`, `PhoneTab`, `Components` | one file per tab; `Components` has the shared `Section`, `InfoRow`, `SwitchRow` |
 | `ui` | `NotificationAppsScreen`, `HealthPrivacyActivity` | the app list (opened from Phone) and the page Health Connect shows |
+| `ui` | `AppearanceScreen`, `Backgrounds` | the look settings (opened from Settings) and the moving background patterns |
+| `ui` | `BatteryChart` | Canvas chart of battery level with forecast, charging shading and a touch tooltip |
 
 ## Screens
 Setup comes first and has no tabs: permissions, then pairing. After that, four tabs on a floating bar, each a scrolling list of titled sections:
 
 | Tab | Sections |
 |---|---|
-| **Today** | Steps today (gradient card, with distance and calories) · Last measured · Measure now · Last night · Steps this week |
-| **Watch** | Connection (status, battery, firmware, clock) · Try it (vibrate, test notification, set clock) · Weather · Forget this watch |
-| **Settings** | Display · Alarms · Reminders · Health · You · App updates · About (credits). A save pill appears at the top only while there are unsaved watch-setting changes |
-| **Phone** | Notifications (+ **Choose apps**) · Health Connect |
+| **Today** | Steps today (gradient card, with distance and calories) · Last measured · Measure (one button) · Last night · Steps this week |
+| **Watch** | Connection (status, firmware, address, clock) · Battery (level, runs out, use per day, full-charge life, last charged, day/week/month chart, last 7 days) · Try it (vibrate, test notification, set clock) · Weather · Forget this watch |
+| **Settings** | Display · Alarms · Reminders · Health · You · Appearance (**Customise**) · App updates · About (credits). A save pill appears at the top only while there are unsaved watch-setting changes |
+| **Phone** | Notifications (+ **Choose apps**, follow Do Not Disturb) · Calls (show on watch, allow rejecting) · low watch battery alert · Health Connect · Your data (CSV export) |
+
+Pull down on any tab to refresh: reads activity and battery, syncs history, and tries a direct connection if the watch is away.
 
 Icons are Flaticon's, by juicy_fish (solid style), for the tabs and each section title: white 96 px PNGs in `res/drawable-xxxhdpi/`, tinted by the theme. Credited in Settings → About and, icon by icon, in the README. The user allows Flaticon icons anywhere in the app. `material-icons-core` was removed.
 
 **Look** (2026-12-13, modelled on the Morphe app's screenshots, written from scratch: Morphe is GPLv3 and its name and logo are trademarks):
-- RetroWatch's own blue/teal palette in light and dark (`ui/theme/Theme.kt`), not the wallpaper colours.
+- RetroWatch's own blue/teal palette in light and dark (`ui/theme/Theme.kt`) by default; since build-26 Settings → Appearance also offers Material You and monochrome, a custom accent, pure black, outlines on/off, 12 background patterns (or none) and tilt parallax.
 - A dark background with four large, faint circles drifting slowly (`AppBackground`).
 - A floating rounded tab bar; the selected tab is an outlined pill (`FloatingBar`).
 - Sections are rounded panels with a thin accent outline (`Panel`); the step count sits on a gradient card (`HighlightCard`).
@@ -89,9 +100,21 @@ Icons are Flaticon's, by juicy_fish (solid style), for the tabs and each section
 - Camera keys are ignored: the app has no camera screen.
 
 ## Measure now, notification apps, charging
-- **Measure now** card: heart rate, blood pressure or SpO₂. Values show as the watch sends them; it stops after a minute or on **Stop**.
+- **Measure**: the K18 ignores the measure command (`14`), so the app turns on auto-measure every minute and live readings (`38 01 05`); the watch takes a reading within about 80 s. See `LiveMeasurement` above.
 - **Choose apps** (on the notification card): every app that has posted a notification is listed with a switch. New apps are on until switched off. App names need the `<queries>` entry for launcher apps.
-- The battery row says "charging" once the watch reports it (`0B xx 01`).
+- The battery level says "charging" once the watch reports it (`0B xx 01`). It is cleared on disconnect, so an old level never looks current.
+
+## Battery log
+- `BatteryLogger` stores each level the watch reports, plus one every 15 minutes while connected, in `battery.db`; 90 days are kept and 30 shown.
+- **Forecast:** a least-squares fit over the current discharge (at least 1 h and a 2-point drop). Right after charging it falls back to the total drop over the total time of earlier discharges, and says so. A rise in percent counts as charging, because the watch doesn't always flag it.
+- **Chart:** day, week or month, plus a quarter of that span ahead for the dashed forecast line; charging shaded; tap or drag for a tooltip. Gridlines at 0, 50 and 100 %.
+- Only as good as the link: with the watch disconnected nothing is logged, so gaps show as straight lines.
+
+## Calls, Do Not Disturb, export
+- Ringing calls reach the watch as call notifications (before build-28 they were dropped as "ongoing"). Detected by `EXTRA_CALL_TYPE` on Android 14+, by a full-screen intent before that.
+- The watch's reject key (`1F`) hangs up via `CallRejecter`, once ANSWER_PHONE_CALLS is allowed from the Phone tab. Not yet seen from the K18.
+- **Do Not Disturb:** a notification is skipped if the phone's DND silences it (`Ranking.matchesInterruptionFilter`), so DND exceptions still come through.
+- **Export:** Phone → Your data writes every 15-minute slot as CSV (0 written as empty).
 
 ## Health Connect
 - After every history sync (and when the app opens), the slots since the last copy, minus one day, go to Health Connect: steps, distance (m), active calories, heart rate, blood pressure, SpO₂, and one sleep session per night with stages (restless counts as "sleeping"). The first copy covers 30 days.
@@ -134,6 +157,7 @@ Setup and limits:
 ```powershell
 cd K18\android
 .\gradlew :protocol:test        # no Android SDK needed
+.\gradlew :app:testDebugUnitTest # battery forecast tests
 .\gradlew :app:assembleDebug    # needs the Android SDK
 ```
 The SDK lives at `C:\Users\Pegacha\Android\Sdk`. `android/local.properties` (not in git) points at it.

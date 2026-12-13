@@ -15,6 +15,7 @@ Back to [[K18 Overview|Home]]. Newest first.
 - **App icon** from Flaticon (juicy_fish), credited in Settings → About and the README.
 - **build-18** published with all of the above.
 - Flaticon icons (juicy_fish) replace the Material ones on the tabs and section titles, in **build-19**.
+- The app's two notifications used Android system icons that didn't show; they use our icons now.
 
 ## 2026-12-12 (night): tabs
 - The app is now four tabs on a bottom bar (Today, Watch, Settings, Phone) instead of one long page of cards → [[Android App]]. Not seen on a device yet.

@@ -12,6 +12,8 @@ Back to [[KW18 Overview|Home]]
 | Other Adorone hosts | The app knows only `www.adorone.cn`. `adorone.com` is an unrelated shop. `api.` and `ota.adorone.cn` don't exist. Adorone publishes no other app, and AdorHealth 2.0.60 (Dec 2024) is still the latest, so no newer build points elsewhere (checked 2026-12-13) |
 | Wayback Machine | Only the old company site, privacy pages and a few 2019 images under `/uploads/` (291 captures of `*.adorone.cn`, rechecked 2026-12-13). No API responses or firmware |
 | FunDo Pro 1.8.15 (`com.kct.fundo.btnotification`) | Has a "KW18" model, but it's a **different watch** (MediaTek MT2502C, board R02S_K89, firmware updates off). FunDo supports no Telink chips at all |
+| FitCloudPro 2.6.6 (`com.topstep.fitcloudpro`, live) | Named by one seller of a look-alike "KW18". No code for our `0x56FF` service or Telink OTA; supports Realtek and Nordic watches only. Its firmware can't be ours (checked 2026-12-13) |
+| AdoreMe (Adorone's second app, iPhone only) | Removed from the App Store (404 in every region tried, 2026-12-13) |
 | Adorone support | Not tried: could email service@adorone.com and ask for firmware type 6172 / version 2806 |
 
 Even if a vendor file turned up, it would be the *latest* release for type 6172, not necessarily our 2806. Only a chip dump is a true backup.

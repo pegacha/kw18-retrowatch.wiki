@@ -42,7 +42,9 @@ Back to [[KW18 Overview|Home]]
 | Our watch | AdorHealth (`com.adorone`) | Telink, 0x56FF protocol, server dead |
 | Newegg (brand ZOSKVEE, seller WNYStore), "KW18 IP67 0.96 inch Steel Watchband" | none | 0.96" 80×160, 160 mAh, magnetic charging, BT 4.1. Black, silver and gold |
 | Shenzhen Runton Technology (made-in-china.com), two KW18 listings | none ("Weather: Need App") | Same specs; zinc-alloy case, steel back. Runton sells headsets, power banks, tablets and more, so it's an exporter, not the maker |
-| Noon UAE/KSA, brand **AROAQ** "KW18 Men Smart Watches" | **"App: fit cloud pro"** (FitCloudPro) | Same case and faces in photos, but lists BT 5.0, 170 mAh, "only single button, no touch". Noon also files AROAQ under "Wearfit Pro". Could be a different board in the same case |
+| Noon UAE/KSA, brand **AROAQ** "KW18 Men Smart Watches" | **"App: fit cloud pro"** (FitCloudPro) | Same case and faces in photos, but lists BT 5.0, 170 mAh, "only single button, no touch". Noon also files AROAQ under "Wearfit Pro". **A different board in the same case**: FitCloudPro 2.6.6 has no code for our `0x56FF` service or Telink OTA, only Realtek and Nordic (checked 2026-12-13) |
 | bol.com manual for an unnamed AdorHealth watch | AdorHealth | A different model (music control, mindfulness), same app |
 
 The case back carries only generic text (no model, no FCC ID). The maker is still unknown.
+
+**Other watches on AdorHealth.** The app recognises a watch by the first three bytes of its Bluetooth address. Ours is code **I2G**; **I2F** is a sibling shown with the same "kw18" picture. About 45 models in all: A5, I1S, I2, Q1, Q7, Q7S, Z80, Z13, BY1S, HR30, H30, H3, Longfen V5/V5T/V5+, Mi4/Mi5, Zhimi D20, MTB025T/030/033/036/043/048, T31, M1, M6, SL11, HT5, S5, ZM06/06L/06P/07/08/08L/09P/12, T10, T20, SW200, L17, L18, W-SP, Ares 3, FT807HR. Rebrands found: **Valore VHA-21** and **DAS 4 SP01**, whose manuals name only AdorHealth (firmware updates "through the mobile APP"). Adorone also had an iPhone-only app, **AdoreMe**, now removed from the App Store.

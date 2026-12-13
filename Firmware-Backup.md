@@ -4,13 +4,13 @@ Back to [[KW18 Overview|Home]]
 
 > [!important] Back up the stock firmware before ANY firmware write. It exists nowhere else (see [[Vendor App (AdorHealth)]]).
 
-## Online sources checked (2026-12-12): all dead ends
+## Online sources checked (2026-12-12, again 2026-12-13): all dead ends
 | Source | Result |
 |---|---|
 | AdorHealth APK | No firmware bundled (every asset scanned for the Telink `KNLT` header) |
-| Adorone server | The app would request `get_firmware_info?type=6172` (= 2806/100 + 24·256) then `download_firmware?url=…`. The host `112.74.73.109` times out on 80/443 from PT, US, EU, RU, HK, JP and SG (check-host.net). **Dead, not geo-blocked** |
-| Other Adorone hosts | The app knows only `www.adorone.cn`. `adorone.com` is an unrelated shop |
-| Wayback Machine | Only the old company site and privacy pages. No API responses or firmware |
+| Adorone server | The app would request `get_firmware_info?type=6172` (= 2806/100 + 24·256) then `download_firmware?url=…`. The host `112.74.73.109` times out on 80/443 from PT, US, EU, RU, HK, JP and SG (check-host.net). **Dead, not geo-blocked.** Retried 2026-12-13: DNS still gives `112.74.73.109` (Alibaba Cloud, Shenzhen); ports 80, 443, 8080, 8443, 8000, 8888, 21 and 22 all time out; 40 check-host nodes in 26 countries fail; and 5 probes inside mainland China (Globalping: Beijing, Shenzhen on Alibaba's own network, Wuhan, Chengdu, Shanghai) time out too, so it isn't a firewall on China's side either |
+| Other Adorone hosts | The app knows only `www.adorone.cn`. `adorone.com` is an unrelated shop. `api.` and `ota.adorone.cn` don't exist. Adorone publishes no other app, and AdorHealth 2.0.60 (Dec 2024) is still the latest, so no newer build points elsewhere (checked 2026-12-13) |
+| Wayback Machine | Only the old company site, privacy pages and a few 2019 images under `/uploads/` (291 captures of `*.adorone.cn`, rechecked 2026-12-13). No API responses or firmware |
 | FunDo Pro 1.8.15 (`com.kct.fundo.btnotification`) | Has a "KW18" model, but it's a **different watch** (MediaTek MT2502C, board R02S_K89, firmware updates off). FunDo supports no Telink chips at all |
 | Adorone support | Not tried: could email service@adorone.com and ask for firmware type 6172 / version 2806 |
 

@@ -114,7 +114,7 @@ Uses its public **Intent API** (docs: `urbandroid-team/sleep-docs` on GitHub, `d
 
 - **Ringing:** on `com.urbandroid.sleep.alarmclock.ALARM_ALERT_START_AUTO` the watch gets a "Wake up" notification and buzzes (`04 01`) every 15 s for up to 10 min. `ALARM_ALERT_DISMISS_AUTO` / `ALARM_SNOOZE_CLICKED_ACTION_AUTO` stop it. These events only reach receivers registered at runtime, which is fine because the watch service keeps the app running.
 - **Answering from the watch** while it rings: "find phone" or music **next** sends `ALARM_SNOOZE`; music **play/pause** sends `ALARM_DISMISS_CAPTCHA`. Both are explicit to `com.urbandroid.sleep`, hence the `<queries>` entry in the manifest. At other times the keys do their usual job.
-- **Backup alarm:** Android's next alarm clock, if Sleep as Android set it and it's under 23 h away, goes into watch alarm 5 with the label "Sleep". It's refreshed on every connection, whenever the next alarm changes, after each dismiss or snooze, and every 30 min. The watch rings at the alarm's set time (no smart wake-up). A switch in **Settings → Alarms** turns it off and gives alarm 5 back.
+- **Backup alarm:** Android's next alarm clock, if Sleep as Android set it and it's under 23 h away, goes into watch alarm 5 with the label "Sleep". It's refreshed on every connection, whenever the next alarm changes, after each dismiss or snooze, and every 30 min. The watch rings at the alarm's set time (no smart wake-up). A switch in **Settings → Alarms** turns it off and gives alarm 5 back. Android only reveals the soonest alarm of all apps, so the last seen Sleep as Android time is remembered and kept while another app's earlier alarm hides it.
 
 ## Updates
 The goal: ask Claude for an app change from anywhere, and the phone installs it on its own.
@@ -150,5 +150,6 @@ The SDK lives at `C:\Users\Pegacha\Android\Sdk`. `android/local.properties` (not
 - [ ] Find phone and music keys: built and unit-tested, not yet tried on the phone
 - [ ] Watch settings: built and unit-tested, not yet tried on the watch
 - [ ] Sleep as Android alarm: built, not yet tried
-- [ ] Measure now: `14 01` went out and the countdown ran, but the watch dropped the link 6 s later (status 8) and stayed hard to reach. Retry, and check what the watch screen shows while measuring
-- [ ] Notification apps, Health Connect: built, not yet tried
+- [ ] Measure now: `14 01` goes out and the countdown runs, but no `14` reply arrived, even with the link up (2026-12-13). Check whether the watch's sensor light comes on
+- [x] ✅ 2026-12-13: vibrate, test notification and Health Connect copy work
+- [ ] Notification app switches: built, not yet tried

@@ -31,6 +31,7 @@ Back to [[K18 Overview|Home]]. Newest first.
   - From 17:50 the watch stayed unreachable, and none of these helped: Bluetooth toggle, watch restart, 2 min without attempts. Every attempt forms the link (interval 30 ms), then the watch stays silent ("failed to read remote features"). Phone Wi-Fi was on 5 GHz and no other Bluetooth device was connected.
   - About 18:00 the watch connected once held against the phone, so a weak signal plays a part.
   - Face switching `18 n` tried: no reply and no change on the K18, so a "lock watch face" setting isn't possible with the stock firmware.
+  - Find phone tried twice more (about 17:50 and 18:02): both times the watch wasn't connected, so still untested. The connection is the blocker.
   - The link drops a lot: status 8 after 17–27 s (once before the app had sent anything), then runs of status 62. It then held for 6+ minutes. The watch asks for a 5 s supervision timeout. From the PC it advertises faintly (-88 dBm). Possibly the watch's firmware or radio; the phone's Wi-Fi on 2.4 GHz may add to it. Unproven.
   - Found: an earlier alarm from another app switched off the Sleep as Android copy on the watch. Fixed.
 

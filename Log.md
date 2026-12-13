@@ -23,6 +23,8 @@ Back to [[K18 Overview|Home]]. Newest first.
   - Measure now (`14 01`): link stayed up, but **no `14` reply** in 60 s. The vendor app reads the values from that same reply.
   - Measure now fixed (build-22): the K18 ignores `14`, but measuring every minute (`19`) starts the sensor and `38` streams the values live (HR 53–74 seen changing). ✅ Confirmed with the button on the phone, including a link drop partway.
   - HyperOS still shows Android's placeholder icon on our notification and in the status bar, though App info shows ours. ✅ A phone restart fixed it: the system UI had kept the copy from the first install, which had no icon.
+  - Evening: the watch mostly wouldn't connect (status 62 from about 17:24, one 10 s link at 17:35, also after an app restart), so Find phone couldn't be tried. It shows no music menu.
+  - Added: "Connected" in the top pill, pull down to refresh/reconnect, and an Appearance screen modelled on Morphe's (builds 24–26).
   - The link drops a lot: status 8 after 17–27 s (once before the app had sent anything), then runs of status 62. It then held for 6+ minutes. The watch asks for a 5 s supervision timeout. From the PC it advertises faintly (-88 dBm). Possibly the watch's firmware or radio; the phone's Wi-Fi on 2.4 GHz may add to it. Unproven.
   - Found: an earlier alarm from another app switched off the Sleep as Android copy on the watch. Fixed.
 

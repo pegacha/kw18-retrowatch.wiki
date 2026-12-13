@@ -147,7 +147,9 @@ The SDK lives at `C:\Users\Pegacha\Android\Sdk`. `android/local.properties` (not
 - [x] ✅ Weather shows on the watch's screen
 - [x] Self-update built. First release **build-13** published 2026-12-13 and ✅ installed by the phone from build 5
 - [x] ✅ 2026-12-13: history sync on the phone. `0F 03` = data for today and yesterday; the 12:15 slot decoded to heart rate 75, blood pressure 117/73, SpO₂ 98 %, as shown in the app
-- [ ] Find phone: built and unit-tested, not yet tried on the phone
+- [ ] Find phone: built and unit-tested, not yet tried on the phone (2026-12-13: couldn't be tried, the watch wasn't connected)
+- [ ] Appearance screen (build-26, modelled on Morphe's: theme mode, colour style and accent, pure black, outlines, moving backgrounds, tilt parallax): built, not yet seen on the phone
+- [ ] Pull down to refresh, which connects directly if the watch is away (build-25): built, not yet confirmed. The top pill reads "Connected · 93%"
 - Music keys: the watch shows no music menu (2026-12-13), so they can't be tried. The handling stays in case it turns up
 - [x] ✅ 2026-12-13: 12-hour clock setting and a watch alarm work on the watch
 - [ ] Other watch settings: built and unit-tested, not yet checked on the watch

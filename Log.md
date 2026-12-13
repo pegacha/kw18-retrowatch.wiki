@@ -3,7 +3,9 @@
 Back to [[K18 Overview|Home]]. Newest first.
 
 ## 2026-12-13: first release
-- GitHub CLI logged in on the PC. Published **build-13** (all of 2026-12-12's work, tabs included) as a GitHub release. The phone still runs build 5: it needs "install unknown apps" allowed, then one tap on the first update.
+- GitHub CLI logged in on the PC. Published **build-13** (all of 2026-12-12's work, tabs included) as a GitHub release. ✅ The phone updated itself from build 5.
+- Release notes no longer carry the Co-Authored-By line.
+- **build-15:** App updates moved from the Phone tab to the end of Settings.
 
 ## 2026-12-12 (night): tabs
 - The app is now four tabs on a bottom bar (Today, Watch, Settings, Phone) instead of one long page of cards → [[Android App]]. Not seen on a device yet.

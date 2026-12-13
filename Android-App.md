@@ -47,8 +47,8 @@ Setup comes first and has no tabs: permissions, then pairing. After that, a bott
 |---|---|
 | **Today** | Activity (steps, distance, calories, last measurement) · Measure now · Last night · Steps this week |
 | **Watch** | Connection (status, battery, firmware, clock) · Try it (vibrate, test notification, set clock) · Weather · Forget this watch |
-| **Settings** | Display · Alarms · Reminders · Health · You. A save bar appears at the top only while there are unsaved changes |
-| **Phone** | Notifications (+ **Choose apps**) · Health Connect · App updates |
+| **Settings** | Display · Alarms · Reminders · Health · You · App updates. A save bar appears at the top only while there are unsaved watch-setting changes |
+| **Phone** | Notifications (+ **Choose apps**) · Health Connect |
 
 Icons come from `material-icons-core` (heart, info, gear, phone).
 
@@ -131,7 +131,7 @@ The SDK lives at `C:\Users\Pegacha\Android\Sdk`. `android/local.properties` (not
 - [x] ✅ 2026-12-12: pairs and connects. On connect it set the clock and read firmware 2806 and battery 39 %. Vibrate, the test notification and a real **WhatsApp** notification all reached the watch
 - [x] Weather sends from IPMA (✅ 2026-12-12: the packets went out, the card shows the report)
 - [x] ✅ Weather shows on the watch's screen
-- [x] Self-update built. First release **build-13** published 2026-12-13; the phone (build 5) hasn't installed it yet
+- [x] Self-update built. First release **build-13** published 2026-12-13 and ✅ installed by the phone from build 5
 - [ ] History sync, find phone and music keys: built and unit-tested, not yet tried on the phone
 - [ ] Watch settings: built and unit-tested, not yet tried on the watch
 - [ ] Sleep as Android alarm: built, not yet tried

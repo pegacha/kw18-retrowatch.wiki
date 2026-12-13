@@ -120,7 +120,7 @@ Opcode `1D`; byte 1 is 0 and byte 2 picks the part. The app sends city, then now
 | 6 | thunderstorm | | |
 
 ## Watch faces
-- **Switch built-in face:** `[18, n]`. The watch replies `18` on success.
+- **Switch built-in face:** `[18, n]`. The watch replies `18` on success. ❌ **The K18 ignores it** (2026-12-13: `18 00`–`18 02` sent, no reply, face unchanged). So the phone can't pick or lock the face.
 - **Upload a picture** (`CustomBandScreenActivity`):
   1. Start: `[25, 01, time position, R, G, B (time colour), 01, 04, 00, 00, slot]`. The watch replies `25 01 … b6=1` meaning "send it".
   2. Data: the image as **RGB565, little-endian, row by row**, in packets `[25, 02, index BE16, 16 bytes]`. Each packet is written without response and goes out when the previous write completes.

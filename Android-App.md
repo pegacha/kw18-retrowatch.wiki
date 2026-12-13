@@ -114,7 +114,7 @@ Setup and limits:
 - Builds are signed with a key kept **outside the repo** at `Henrique\k18-signing\` (a copy of the debug key the phone already had). Lose it and the phone refuses updates until the app is reinstalled.
 - The phone must allow **Install unknown apps** for RetroWatch once (the **Allow updates** button on the updates card).
 - The first self-update after an adb install asks for a tap (a notification). From then on the app owns its updates and Android 12+ installs them silently.
-- Publishing needs the GitHub CLI logged in on the PC (`gh auth login`).
+- Publishing needs the GitHub CLI logged in on the PC (`gh auth login`, done 2026-12-13).
 
 ## Build
 ```powershell
@@ -131,7 +131,7 @@ The SDK lives at `C:\Users\Pegacha\Android\Sdk`. `android/local.properties` (not
 - [x] ✅ 2026-12-12: pairs and connects. On connect it set the clock and read firmware 2806 and battery 39 %. Vibrate, the test notification and a real **WhatsApp** notification all reached the watch
 - [x] Weather sends from IPMA (✅ 2026-12-12: the packets went out, the card shows the report)
 - [x] ✅ Weather shows on the watch's screen
-- [x] Self-update built (not yet exercised: no release published yet)
+- [x] Self-update built. First release **build-13** published 2026-12-13; the phone (build 5) hasn't installed it yet
 - [ ] History sync, find phone and music keys: built and unit-tested, not yet tried on the phone
 - [ ] Watch settings: built and unit-tested, not yet tried on the watch
 - [ ] Sleep as Android alarm: built, not yet tried

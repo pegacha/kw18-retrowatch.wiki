@@ -18,7 +18,7 @@ Back to [[KW18 Overview|Home]]
 ## Still to get
 - Android Studio, optional (`winget install Google.AndroidStudio`). Point it at the SDK above
 - Telink TC32 toolchain + 8232 BLE SDK, for the firmware phase. The FitPro LT715 project packages both as a Docker image (`ghcr.io/e-labinnovations/tlsr8232-sdk`)
-- Hardware for SWS: see [[Firmware Backup]]
+- Hardware for SWS: an M5StickS3 with `tools/swsdump` (flash it from the Arduino IDE with the M5Stack board package), plus pyserial. See [[Firmware Backup]]
 - Phone: **nRF Connect** (already have). Enable *Bluetooth HCI snoop log* in Developer options for sniffing
 
 ## kw18tool (PC test console)

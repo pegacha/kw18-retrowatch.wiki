@@ -8,7 +8,7 @@ Back to [[KW18 Overview|Home]]
 - [x] PC test tool
 - [ ] Verify the protocol on the real watch with kw18tool
 - [ ] Open the watch, photograph the PCB, find the SWS pads (opened 2026-12-14: chip read, board marked KW28)
-- [ ] **Back up the flash** → [[Firmware Backup]]
+- [ ] **Back up the flash** → [[Firmware Backup]] (first SWS try on 2026-12-14: the line is held low and the chip doesn't answer; paused)
 - [ ] Load the dump in Ghidra (Ghidra 12 has a `Telink_TC32` processor module; load at base 0x0, as the FitPro LT715 project does). Find the display driver, buttons, sensors
 
 ## Phase 2: custom firmware

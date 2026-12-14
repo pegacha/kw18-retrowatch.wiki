@@ -30,7 +30,7 @@ Easy-to-reach pads labelled **5V**, **-5V**, **VDD**, **SDA**, **SCL**, plus one
 - 5V / -5V are most likely the charger input and its ground (the back contacts). Not measured yet. **Don't feed 5 V into VDD.**
 - VDD should be the 3.3 V rail (the chip runs on 1.8–3.6 V).
 - SDA / SCL: an I2C bus, most likely to the accelerometer.
-- **There's no SWS pad.** SWS is **pin 1 (PC7)** on both packages, so it needs a wire on pin 1 or a via traced from it.
+- SWS is **pin 1 (PC7)**. It has no labelled pad, but its trace runs through a **0 Ω resistor** with a good solder pad; continuity to pin 1 checked (2026-12-14).
 - Pin 21 isn't SWS. Our chip has 32 pins, so pin 21 is **PB7**: GPIO, I2C master data, or the 32 kHz crystal input. Pin 20 (PB6) is its I2C clock partner.
 - The 32-pin chip has a real reset pin, **RESETB (pin 26)**.
 

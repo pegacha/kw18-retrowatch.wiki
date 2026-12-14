@@ -13,11 +13,12 @@ Back to [[KW18 Overview|Home]]
 | git | system |
 | BT dongle | on this PC, used by kw18tool |
 | Android SDK | `%USERPROFILE%\Android\Sdk`: cmdline-tools, platform-tools 37, build-tools 37.0.0, platforms 36 / 37.0 / 37.1. Licenses accepted 2026-12-12 |
+| Telink TC32 GCC (`tc32_gcc_v2.0`) | `..\tc32dl\tc32` (not in git). Linux-only: runs in the WSL distro `kfx-ubuntu`, nothing installed there. SHA-256 checked against the LT715 project's Dockerfile |
+| Telink 8232 BLE SDK v1.3.1 | sparse clone of the FitPro LT715 repo (`sdk/tlsr8232`); passed to make as `SDK=` (not in git: NDA header) |
 | Gradle 9.9.4 | `tools\gradle` (only used to generate the wrapper; not in git) |
 
 ## Still to get
 - Android Studio, optional (`winget install Google.AndroidStudio`). Point it at the SDK above
-- Telink TC32 toolchain + 8232 BLE SDK, for the firmware phase. The FitPro LT715 project packages both as a Docker image (`ghcr.io/e-labinnovations/tlsr8232-sdk`)
 - Hardware for SWS: an M5StickS3 with `tools/swsdump` (flash it from the Arduino IDE with the M5Stack board package), plus pyserial. See [[Firmware Backup]]
 - Phone: **nRF Connect** (already have). Enable *Bluetooth HCI snoop log* in Developer options for sniffing
 
@@ -35,3 +36,13 @@ Add the watch's address (e.g. `AA:BB:CC:11:22:33`) to skip scanning. Disconnect 
 
 Commands: `info`, `battery`, `time`, `find on|off`, `hours 12|24`, `notify <type> <text>`, `activity`, `raw <hex>`, `help`, `quit`.
 OTA is intentionally not exposed.
+
+## Dumper firmware build
+Run from PowerShell; paths are WSL views of the Windows folders. See [[Dumper Firmware]].
+```
+wsl -d kfx-ubuntu -- sh -c 'cd <repo>/firmware/dumper && make check TC32_HOME=<tc32> SDK=<lt715>/sdk/tlsr8232'
+wsl -d kfx-ubuntu -- sh -c 'cd <repo>/firmware/dumper && make test'
+python firmware/dumper/test/test_pack.py firmware/dumper/_build/dumper.bin
+```
+- `make check`: builds `_build/dumper.bin`, then checks every flash writer and the image layout
+- `make test`: power-cut simulation of the restore, plain gcc, no SDK needed

@@ -52,7 +52,7 @@ The same setup is our **unbrick/recovery path** for custom firmware.
 ## Plan B: BLE-only "dumper" (built 2026-12-14, not yet run on hardware)
 Plan A is stuck (the SWS line is held low), so this is now the main route. Nothing has been sent to the watch.
 
-**Built:** `firmware/dumper/` in the repo; its README has the full design, commands and remaining risks.
+**Built:** `firmware/dumper/` in the repo. Full write-up: [[Dumper Firmware]]; commands in [[BLE Protocol]].
 - Restores the stock firmware first (backup copy in its own image, flag byte written last, then retires itself), then serves the flash over the watch's own `0x56FF` channel (new opcodes `60`–`69`).
 - Probes: pin snapshot, pin watch (buttons), open-drain I²C scan and register reads, analog registers, flash/chip IDs. Never drives a pin high, never touches PC7 (SWS).
 - Stuck (restore failed and stock can't boot): the Telink update service takes a new image into the stock bank. Otherwise it ignores writes.

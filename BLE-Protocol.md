@@ -204,3 +204,23 @@ Captured:
 3. `[02, FF, lastIdx LE16, ~lastIdx LE16]` end
 
 > [!warning] Do not run OTA until the stock firmware is backed up: [[Firmware Backup]]
+
+## Dumper commands
+Only our [[Dumper Firmware]] answers these; the stock firmware ignores them. Same service and characteristics (`0x56FF`, write `0x33F3`, notify `0x33F4`), same failure rule (`opcode | 0x80`). Addresses are 3 bytes, numbers little-endian. The dumper also answers `01` (time echo) and `0C` (device info, as version 1).
+
+| Op | Command | Reply |
+|---|---|---|
+| `60` | status | `60 state error resumed banks_known own(3) stock(3) stock_size(3) backup_crc(4) update_allowed protocol` |
+| `61 addr(3) blocks(2)` | read flash, up to 256 × 16 bytes | a stream of `61 addr(3) data(16)` |
+| `62 addr(3) len(3)` | CRC-32 (zlib) of up to 4 KB | `62 addr(3) len(3) crc(4)` |
+| `63` | reboot | `63`, then a reboot 0.3 s later |
+| `64` | pin snapshot | `64` + per port A, B, C: input, input enable, output enable (1 = off), output latch, GPIO function |
+| `65 on` | watch pins for changes | `65 on`; then `6A A B C time_ms(4)` on every change |
+| `66 sda scl` | I²C scan, open drain | `66 count addresses…` |
+| `67 sda scl addr reg len` | I²C register read, up to 16 bytes | `67 addr reg len data…` |
+| `68 start count` | analog register read, up to 17 | `68 start count values…` |
+| `69` | flash and chip IDs | `69 flash_mid(3) chip_id(2) flash_uid(14)` |
+
+- State: `2` restored (stock boots next time), `3` stuck. Error codes are in `firmware/dumper/restore.h`.
+- Pin ids 0–23 = PA0–PA7, PB0–PB7, PC0–PC7. PC7 (SWS) is refused.
+- Protocol version `1`. Unknown opcodes `60`–`7F` get a failure reply.

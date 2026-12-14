@@ -3,6 +3,7 @@
 - [[KW18 Overview|Home]]
 - [[Android App]]
 - [[BLE Protocol]]
+- [[Dumper Firmware]]
 - [[Firmware Backup]]
 - [[Hardware]]
 - [[Log]]

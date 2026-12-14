@@ -11,7 +11,7 @@ A Casio-look retro smartwatch, the **KW18** (also the name it advertises over Bl
 - [x] Vendor app decompiled, BLE protocol mapped → [[Vendor App (AdorHealth)]], [[BLE Protocol]]
 - [x] PC test tool written (`tools/kw18tool`) → [[Tools and Setup]]
 - [x] PC tool talks to the real watch: time, device info, activity, battery, vibrate and text notifications all ✅
-- [ ] **Back up the stock firmware** (needs hardware) → [[Firmware Backup]]
+- [ ] **Back up the stock firmware** → [[Firmware Backup]]. SWS is stuck; a BLE [[Dumper Firmware]] is built and tested on the PC, not yet run on hardware
 - [ ] Custom firmware → [[Roadmap]]
 - [x] Android app v0.1 works on the phone: pairing, clock, vibrate, notification forwarding, weather → [[Android App]]
 
@@ -19,7 +19,8 @@ A Casio-look retro smartwatch, the **KW18** (also the name it advertises over Bl
 - [[Hardware]]: chip, GATT services, what's inside
 - [[BLE Protocol]]: every command and reply we know
 - [[Vendor App (AdorHealth)]]: where things live in the decompiled app
-- [[Firmware Backup]]: why it needs the SWS pin, and how
+- [[Firmware Backup]]: the routes to a backup (SWS pin, BLE dumper)
+- [[Dumper Firmware]]: our small firmware that restores the stock one, then dumps and probes over BLE
 - [[Tools and Setup]]: installed tools, how to run kw18tool
 - [[Android App]]: the RetroWatch app, its structure and how to build it
 - [[Roadmap]]: phases and next steps

@@ -206,6 +206,7 @@ Captured:
 What the watch does with them (8232 SDK `otaWrite`, disassembled 2026-12-14):
 - Without the start packet, the first data packet makes it give up and restart.
 - Data packets go to the bank that isn't running, each read back after writing. A repeated index is ignored; a gap, a bad CRC-16 or a failed read-back makes it erase what it wrote and restart with the old firmware.
+- **The first data packet decides the CRC check.** Byte 6 = `0x5D` turns it on, but only together with byte 7 = `0x02`; byte 6 = `0x00` turns it off; anything else makes the watch drop the update at once. Learned the hard way on 2026-12-14 (see [[Log]]).
 - **Any end packet restarts the watch at once**, pass or fail. It passes only if the last index equals the size field / 16 and, when byte 6 of the image is `0x5D`, the CRC-32 matches. Only then is the boot flag set. The vendor app sends a second, 2-byte `02 FF` afterwards; it never arrives.
 - The whole transfer has a fixed time from the start packet: 30 s in the SDK (`blt_ota_timeout_us`), unless the firmware sets its own. Running out erases the partial copy and restarts with the old firmware.
 - Packets go write-without-response, the next one after Android reports the last written (as the vendor app does).

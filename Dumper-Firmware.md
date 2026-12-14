@@ -22,7 +22,7 @@ From the 8232 SDK (`liblt_5316.a`, disassembled 2026-12-14):
 - An update (`otaWrite`) writes to the bank that isn't running:
   - It keeps the new flag byte blank (`0xFF`) and reads every 16-byte packet back after writing it.
   - It checks the size: the last packet index must equal the size field (`+0x18`) divided by 16.
-  - If byte 6 is `0x5D`, it also checks a CRC-32 over the image.
+  - If byte 6 is `0x5D` and byte 7 is `0x02`, it also checks a CRC-32 over the image. `0x5D` with any other byte 7 makes it refuse the image at the first packet.
 - Only then does `ota_set_flag()` write `0x4B` to the new image and **zero all four `KNLT` bytes of the old one**.
 - Any failed check reboots with the flags untouched, so the old firmware stays.
 
@@ -122,8 +122,8 @@ Outside that window:
 3. Copy `kw18-dumper.bin` to the phone. It's git-ignored and never goes in the repo.
 4. Watch on its charger, battery ≥ 60 %, close to the phone. No other app connected; the vendor app closed.
 5. RetroWatch → Settings → Watch firmware → choose the file. Every check must show ✓. Send.
-6. About 30–60 s of transfer, then the watch restarts. Expect the dumper: screen dark, the app reports "our dumper", restore "stock firmware restored".
+6. The transfer must finish within about 30 s of starting: the stock firmware drops a slower one (safely). Then the watch restarts. Expect the dumper: screen dark, the app reports "our dumper", restore "stock firmware restored".
 7. **Read the flash** and save a copy off the phone. Then the probes: chip IDs, pins with the buttons pressed, I²C on the SDA/SCL pads.
 8. **Back to stock.** The watch should come back as itself, version 2806.
 
-Built 2026-12-14: `kw18-dumper.bin`, 51,476 bytes, 3,218 packets, SHA-256 `3a616c22…3d7427`.
+Built 2026-12-14: `kw18-dumper.bin`, 51,476 bytes, 3,218 packets, SHA-256 `8780a269…47c21a` (the earlier `3a616c22…` file had byte 7 = 0 and is refused by the watch; delete it).

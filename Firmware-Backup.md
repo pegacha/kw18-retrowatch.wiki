@@ -49,8 +49,34 @@ The same setup is our **unbrick/recovery path** for custom firmware.
 
 **Shopping list:** a Blue Pill (STM32F103C8) plus an ST-Link to flash it (the proven route), or a 3.3 V USB-UART adapter and a TB-03F/TB-04 module for TLSRPGM; a few resistors, thin wire / pogo pins, maybe a fine soldering iron tip.
 
-## Plan B: BLE-only "dumper" (risky)
-Telink OTA writes the new image to the *other* flash bank, so the old firmware usually survives there.
-A tiny custom image sent by OTA could read that bank back over BLE.
-- Risk: if the dumper doesn't boot, the watch is bricked until we have SWS anyway.
-- Only worth trying once Plan A's recovery path works, which makes Plan B mostly pointless.
+## Plan B: BLE-only "dumper" (researched 2026-12-14, not built)
+Plan A is stuck (the SWS line is held low), so this is now the main route. Nothing has been sent to the watch.
+
+**How the chip boots (Telink 8232 SDK, `telink_hawk_ble_sdk_v1.3.1`)**
+- Every image carries the magic `KNLT` at offset 8 (`.word 0x544c4e4b` in the startup code). The byte at +8, `0x4B`, is the **boot flag**.
+- The boot ROM checks bank 0 (`0x00000`) first, then the second bank. The SDK default for the second bank is `0x20000` (`ota_program_bootAddr`); `FW_MAX_SIZE` is 256 KB. The running bank is remapped to address 0, so one image runs from either bank.
+- OTA writes the new image to the bank that isn't running. When it ends with a good CRC, the stock code writes `0x4B` to the new bank's flag and **zeroes the old bank's flag**, then reboots. Flash bits only go 1 → 0, so setting a flag back to `0x4B` means erasing that 4 KB sector.
+- From the vendor app (`OtaPacketParser`, `CommandManager.sendOtaLastCommand`): the old Telink flow, `[index, 16 bytes, CRC16]` packets, then `02 FF` + last index. No vendor command before it and no authentication.
+- Not confirmed for the KW18: the second bank's address and size limit, and whether its stock OTA code is the SDK's. The FitPro LT715 (same chip) has a second 36 KB app at `0x20000` that may be an updater; the KW18 may differ.
+
+**Why "just mark the dumper bad" isn't enough on its own.** After OTA the stock flag is already zeroed. Marking the dumper bad too would leave no valid bank: a brick.
+
+**Safe order (the dumper's main(), before any Bluetooth code)**
+1. Find the stock bank: the one that isn't running, with a zeroed flag.
+2. Copy its first 4 KB sector to RAM (16 KB SRAM, so it fits).
+3. Erase that sector and write it back **with byte +8 left at 0xFF**. Verify all 4 KB.
+4. Write `0x4B` to byte +8 last: a single 1 → 0 write.
+   - A power cut before step 4 leaves the stock flag invalid, so the ROM boots the dumper again and it retries.
+   - After step 4 the ROM finds bank 0's flag first, so **every reboot goes to stock**. That's the "known good" fallback.
+5. Zero the dumper's own flag (a single 1 → 0 write), so it never boots again.
+6. Only then start Bluetooth and stream the flash. If the dumper crashes or hangs, the watchdog reboots into stock, and we just send the dumper again.
+
+Restoring before dumping means steps 1–5 must be tiny and certain. If the dumper image doesn't start at all, we're stuck in it: the remaining risk. The step-3 write is the only window where a fault matters, and the ROM falls back to the dumper there.
+
+Unverified hope: if neither bank is valid, the ROM may sit idle with SWS working, since the stock firmware wouldn't be running to hold the pin low.
+
+**Before sending anything**
+- Disassemble the SDK's OTA-end code in `liblt_5316.a` to confirm which flag bytes it writes.
+- Build the dumper with the 8232 SDK (TC32 toolchain), its image checked with `tl_check_fw2`.
+- Rehearse on a cheap TLSR8232 device (M6-style band or LT715 watch) first.
+- Get explicit approval before the OTA.

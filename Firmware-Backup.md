@@ -25,13 +25,16 @@ Even if a vendor file turned up, it would be the *latest* release for type 6172,
 ## Plan A: SWS pin (recommended)
 Telink chips have a single-wire debug interface (**SWS**) that can read and write the whole flash.
 1. Open the watch and find the pads: **SWS, GND, VCC 3.3 V** (RST helps).
-2. Wire a **3.3 V USB-UART adapter** (CH340 / CP2102 / FT232) to SWS through a resistor (wiring per pvvx's TLSR programming tools).
+2. Wire a programmer to SWS. The chip is a **TLSR8232**, which none of the hobby tools list as tested:
+   - **pvvx's TLSRPGM** (`TlsrPgm.py`): a TB-03F/TB-04 module (TLSR8253) flashed as the programmer, driven by a USB-UART adapter. Tested on TLSR8208, 825x, 8266 and 8269; its firmware claims "all types of TLSR82xx" over SWS. `rf 0 0x80000 dump.bin` reads 512 KB in about 13 s. The `-u` option switches to 2-byte SWire addresses (needed on 826x; the 8232 may need it too).
+   - **pvvx's TlsrComSwireWriter**: a USB-UART adapter alone (no FTDI, no LED on RX). Only for 825x/826x, so less likely to work.
+   - **Telink's own Burning EVK** with its BDT software: the official tool, supports every Telink chip. The safe fallback if the hobby tools can't talk to the 8232.
 3. Read the full flash **twice**, and check that both dumps hash the same.
 4. Save it to `backup\` (committed to git) **and** a second place off this PC.
 
 The same setup is our **unbrick/recovery path** for custom firmware.
 
-**Shopping list:** 3.3 V USB-UART adapter (~€3), a few resistors, thin wire / pogo pins, maybe a fine soldering iron tip.
+**Shopping list:** 3.3 V USB-UART adapter (~€3, CH340 or PL2303), an Ai-Thinker TB-03F or TB-04 module for TLSRPGM, a few resistors, thin wire / pogo pins, maybe a fine soldering iron tip.
 
 ## Plan B: BLE-only "dumper" (risky)
 Telink OTA writes the new image to the *other* flash bank, so the old firmware usually survives there.

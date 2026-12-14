@@ -8,8 +8,9 @@ Back to [[KW18 Overview|Home]]
 | Name on box / watch | KW18 |
 | BLE advertised name | **KW18** |
 | MAC | unique to each watch (stand-in used in these notes: `AA:BB:CC:11:22:33`) |
-| Chip | **Telink TLSR82xx** (likely TLSR8251/8253/8258), identified from the OTA service UUID |
-| Flash | unknown, probably 512 KB internal. Confirm when opened |
+| Board marking | **KW28**, printed inside the case. The board is probably shared with (or carried over from) a KW28 model |
+| Chip | **Telink TLSR8232**, read off the chip on 2026-12-14. Markings: `TLSR8232` / `ZTC2215` / `DS1792` (the last two look like lot and date codes). 32-bit TC32 core, 16 KB SRAM, BLE 5.0 |
+| Flash | internal, **128 KB or 512 KB** depending on the part: TLSR8232F128 comes only as QFN24 (4×4 mm), F512 as QFN24 or QFN32 (5×5 mm). The dump will settle it |
 | Stock firmware version | **2806 (0x0AF6)**, band type **24**, BLE type 1, screen size 1 (from opcode `0C`) |
 | PnP ID (0x2A50) | `02 AC05 A812 0100`: USB vendor **0x05AC (Apple)**, product 0x12A8. Spoofed, which is common for cheap HID shutter gadgets |
 | GAP preferred conn. params | interval 0x0C–0x10 (15–20 ms), latency 4, timeout 2 s |
@@ -26,11 +27,13 @@ Back to [[KW18 Overview|Home]]
 
 ## Why Telink matters
 - The OTA protocol is the stock Telink one with **no authentication**, so custom firmware can go on over BLE.
-- Telink publishes its BLE SDKs (B85m single-connection SDK, TC32 toolchain). There's a large hobbyist scene around them (pvvx's custom firmwares for Xiaomi sensors).
+- Telink publishes a dedicated **8232 BLE SDK** (v1.3.0 plus a patch), an 8232 Driver SDK (v1.2.0), the "8232 BLE SDK Developer Handbook" (AN_19112700-E) and the TC32 toolchain. Dev board: TLSR8232DK32D.
+- The 8232 is its own series (TLSR823x), **not** the TLSR825x/B85m family that pvvx's Xiaomi-sensor firmwares use. Less hobbyist code applies directly, though the tools and the TC32 instruction set are shared.
 - The debug interface is **SWS** (single wire), not SWD. A cheap USB-UART adapter plus a resistor can read and write flash → [[Firmware Backup]]
 
 ## To do when opening the watch
-- [ ] Photograph the PCB: chip markings, any external flash, battery spec
+- [x] Read the chip markings: TLSR8232; the board is marked KW28 (2026-12-14)
+- [ ] Photograph the PCB: chip package (24 or 32 pins), any external flash, battery spec
 - [ ] Find the test pads: **SWS**, GND, VCC (3.3 V), RST, and maybe UART TX/RX
 - [ ] Identify the display (segment LCD? driver chip?), buttons, vibration motor, sensors
 

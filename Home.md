@@ -7,7 +7,7 @@ A Casio-look retro smartwatch, the **KW18** (also the name it advertises over Bl
 **Goal:** our own **firmware** and our own **Android app**, built together. A small PC tool comes first, to test features.
 
 ## Status
-- [x] Chip identified: **Telink TLSR82xx** → [[Hardware]]
+- [x] Chip identified: **Telink TLSR8232** → [[Hardware]]
 - [x] Vendor app decompiled, BLE protocol mapped → [[Vendor App (AdorHealth)]], [[BLE Protocol]]
 - [x] PC test tool written (`tools/kw18tool`) → [[Tools and Setup]]
 - [x] PC tool talks to the real watch: time, device info, activity, battery, vibrate and text notifications all ✅

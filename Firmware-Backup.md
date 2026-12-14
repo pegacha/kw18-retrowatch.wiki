@@ -29,7 +29,8 @@ Telink chips have a single-wire debug interface (**SWS**) that can read and writ
 2. Wire a programmer to SWS. The route **proven on the TLSR8232** is the [FitPro LT715 project](https://github.com/e-labInnovations/FitPro-LT715-TLSR8232)'s:
    - A **Blue Pill (STM32F103C8)** flashed with pvvx's USB2Swire firmware, and their `tlsr82-debugger-client.py` (`dump_flash`, `get_soc_id`, which should read 0x5316).
    - Wiring: Blue Pill A7 through 1 kΩ, and A6 directly, to SWS; GND to GND; 3V3 to 3V3 only if the watch isn't on its battery.
-   - The 24-pin chip has no reset pin: power the watch, then run the client at once.
+   - Their 24-pin chip has no reset pin, so they power the watch and run the client at once. Ours is the 32-pin chip with **RESETB on pin 26**: wiring it to the programmer lets it hold the chip in reset while SWS takes over.
+   - Read the whole **512 KB (0x00000–0x80000)**, not just the 0x7D000 their client reads by default.
 
    Other tools, none tested on the 8232:
    - **pvvx's TLSRPGM** (`TlsrPgm.py`): a TB-03F/TB-04 module (TLSR8253) flashed as the programmer, driven by a USB-UART adapter. Tested on TLSR8208, 825x, 8266 and 8269; its firmware claims "all types of TLSR82xx" over SWS. `rf 0 0x80000 dump.bin` reads 512 KB in about 13 s. The `-u` option switches to 2-byte SWire addresses (needed on 826x; the 8232 may need it too).

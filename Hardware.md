@@ -9,8 +9,8 @@ Back to [[KW18 Overview|Home]]
 | BLE advertised name | **KW18** |
 | MAC | unique to each watch (stand-in used in these notes: `AA:BB:CC:11:22:33`) |
 | Board marking | **KW28**, printed inside the case. The board is probably shared with (or carried over from) a KW28 model |
-| Chip | **Telink TLSR8232**, read off the chip on 2026-12-14. Markings: `TLSR8232` / `ZTC2215` / `DS1792` (the last two look like lot and date codes). 32-bit TC32 core, 16 KB SRAM, BLE 5.0 |
-| Flash | internal, **128 KB or 512 KB** depending on the part: TLSR8232F128 comes only as QFN24 (4×4 mm), F512 as QFN24 or QFN32 (5×5 mm). The dump will settle it |
+| Chip | **Telink TLSR8232F512ET32** (32 pins, QFN 5×5 mm), read off the chip on 2026-12-14. Markings: `TLSR8232` / `ZTC2215` / `DS1792` (the last two look like lot and date codes). 32-bit TC32 core, 16 KB SRAM, BLE 5.0 |
+| Flash | **512 KB** internal (the 32-pin package only comes as F512) |
 | Stock firmware version | **2806 (0x0AF6)**, band type **24**, BLE type 1, screen size 1 (from opcode `0C`) |
 | PnP ID (0x2A50) | `02 AC05 A812 0100`: USB vendor **0x05AC (Apple)**, product 0x12A8. Spoofed, which is common for cheap HID shutter gadgets |
 | GAP preferred conn. params | interval 0x0C–0x10 (15–20 ms), latency 4, timeout 2 s |
@@ -31,7 +31,8 @@ Easy-to-reach pads labelled **5V**, **-5V**, **VDD**, **SDA**, **SCL**, plus one
 - VDD should be the 3.3 V rail (the chip runs on 1.8–3.6 V).
 - SDA / SCL: an I2C bus, most likely to the accelerometer.
 - **There's no SWS pad.** SWS is **pin 1 (PC7)** on both packages, so it needs a wire on pin 1 or a via traced from it.
-- Pin 21 isn't SWS. It's **PC2** on the 24-pin chip (the LT715 uses it for its touch key) or **PB7** (I2C data / 32 kHz crystal) on the 32-pin one.
+- Pin 21 isn't SWS. Our chip has 32 pins, so pin 21 is **PB7**: GPIO, I2C master data, or the 32 kHz crystal input. Pin 20 (PB6) is its I2C clock partner.
+- The 32-pin chip has a real reset pin, **RESETB (pin 26)**.
 
 ## TLSR8232 pins (datasheet DS-TLSR8232-E6, v0.8.5)
 | | QFN24 (4×4 mm, F128 or F512) | QFN32 (5×5 mm, F512) |
@@ -48,7 +49,8 @@ SWS doesn't work while the chip is in deep sleep or suspend.
 ## Same chip, different watch: FitPro LT715
 The [FitPro LT715 project](https://github.com/e-labInnovations/FitPro-LT715-TLSR8232) reverse-engineered a TLSR8232 (24-pin) watch end to end. Their findings carry over:
 - Flash dumped over SWS with a **Blue Pill (STM32F103C8)** running pvvx's USB2Swire firmware and their own `tlsr82-debugger-client.py`. The SoC ID reads **0x5316**.
-- The 24-pin chip has no reset pin, so power the watch first and run the client straight away. Their image fills 0x7D000 bytes.
+- Their 24-pin chip has no reset pin, so they power the watch and run the client straight away. Ours has RESETB (pin 26), which makes this easier. Their image fills 0x7D000 bytes.
+- Their pin map is for the 24-pin package, so only the pin *names* (PC3, PA5…) can be compared with ours, not the numbers.
 - Builds use `telink_hawk_ble_sdk_v1.3.1` with TC32 GCC 4.5.1, packaged as a Docker image.
 - Ghidra 12 ships a `Telink_TC32` processor module. Load the dump at base 0x0. TC32 isn't Thumb.
 - Their board: ST7735 128×128 TFT on SPI, touch key, vibration motor, battery on an ADC through a ÷4 divider. Ours has a different display, so the pins will differ.
@@ -63,7 +65,8 @@ The [FitPro LT715 project](https://github.com/e-labInnovations/FitPro-LT715-TLSR
 - [x] Read the chip markings: TLSR8232; the board is marked KW28 (2026-12-14)
 - [ ] Photograph the PCB: chip package (24 or 32 pins), any external flash, battery spec
 - [x] Find the test pads: 5V, -5V, VDD, SDA, SCL, pin 21. No SWS pad
-- [ ] Count the chip's pins (24 or 32) and find pin 1 (the dot)
+- [x] Count the chip's pins: 32 (8 per side)
+- [ ] Find pin 1 (the dot) and a via or trace from it for SWS
 - [ ] Measure 5V / -5V / VDD with a multimeter
 - [ ] Identify the display (segment LCD? driver chip?), buttons, vibration motor, sensors
 

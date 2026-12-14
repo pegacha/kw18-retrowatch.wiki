@@ -37,6 +37,12 @@ Easy-to-reach pads labelled **5V**, **-5V**, **VDD**, **SDA**, **SCL**, plus one
 - The 32-pin chip has a real reset pin, **RESETB (pin 26)**.
 
 ## TLSR8232 pins (datasheet DS-TLSR8232-E6, v0.8.5)
+![TLSR8232F512ET32 pinout, top view, with reset, SWS, ground and supplies marked](attachments/TLSR8232-QFN32-pinout.svg)
+
+Redrawn from the datasheet by `tools/draw_pinout.py`. The KW18 has this 32-pin package.
+
+**Resetting a stuck watch:** RESETB (pin 26) restarts the chip when it's held low, so briefly connecting it to ground (pin 8, the centre pad or any ground pad) is a clean reset. Shorting VDD to GND also worked once (2026-12-14), but it puts the battery across the short and relies on its protection cutting off. Pin 26 is on the top side of the package, between ANT (25) and PC1 (27). It still has to be found on the KW28 board: a pad, via or trace reachable from the chip.
+
 | | QFN24 (4×4 mm, F128 or F512) | QFN32 (5×5 mm, F512) |
 |---|---|---|
 | SWS (PC7) | 1 | 1 |

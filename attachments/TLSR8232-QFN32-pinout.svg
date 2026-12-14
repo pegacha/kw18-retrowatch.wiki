@@ -1,0 +1,121 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="1000" viewBox="0 0 1000 1000" font-family="Segoe UI, Helvetica, Arial, sans-serif">
+<rect width="1000" height="1000" fill="#ffffff"/>
+<text x="500.0" y="34" font-size="22" font-weight="bold" text-anchor="middle" fill="#212121">TLSR8232F512ET32 (QFN32, 5 × 5 mm), top view</text>
+<rect x="330" y="250" width="340" height="340" rx="6" fill="#fafafa" stroke="#212121" stroke-width="2"/>
+<circle cx="364" cy="284" r="8" fill="#212121"/>
+<text x="378" y="289" font-size="13" fill="#212121">pin 1 dot</text>
+<rect x="440.0" y="360.0" width="120" height="120" fill="none" stroke="#1565c0" stroke-width="2" stroke-dasharray="6 4"/>
+<text x="500.0" y="416.0" font-size="14" text-anchor="middle" fill="#1565c0" font-weight="bold">centre pad</text>
+<text x="500.0" y="434.0" font-size="14" text-anchor="middle" fill="#1565c0">ground</text>
+<rect x="319.0" y="277.5" width="22" height="26" fill="#ffffff" stroke="#ef6c00" stroke-width="2"/>
+<text x="330.0" y="294.5" font-size="12" text-anchor="middle" fill="#ef6c00" font-weight="bold">1</text>
+<text x="310.0" y="295.5" font-size="14" text-anchor="end" fill="#ef6c00"><tspan font-weight="bold">PC7</tspan>  SWS: single-wire debug</text>
+<rect x="319.0" y="314.5" width="22" height="26" fill="#ffffff" stroke="#212121" stroke-width="2"/>
+<text x="330.0" y="331.5" font-size="12" text-anchor="middle" fill="#212121">2</text>
+<text x="310.0" y="332.5" font-size="14" text-anchor="end" fill="#212121"><tspan font-weight="bold">PA0</tspan>  PWM0 / PWM3</text>
+<rect x="319.0" y="351.5" width="22" height="26" fill="#ffffff" stroke="#212121" stroke-width="2"/>
+<text x="330.0" y="368.5" font-size="12" text-anchor="middle" fill="#212121">3</text>
+<text x="310.0" y="369.5" font-size="14" text-anchor="end" fill="#212121"><tspan font-weight="bold">PA1</tspan>  UART CTS</text>
+<rect x="319.0" y="388.5" width="22" height="26" fill="#ffffff" stroke="#212121" stroke-width="2"/>
+<text x="330.0" y="405.5" font-size="12" text-anchor="middle" fill="#212121">4</text>
+<text x="310.0" y="406.5" font-size="14" text-anchor="end" fill="#212121"><tspan font-weight="bold">PA2</tspan>  UART RTS</text>
+<rect x="319.0" y="425.5" width="22" height="26" fill="#ffffff" stroke="#212121" stroke-width="2"/>
+<text x="330.0" y="442.5" font-size="12" text-anchor="middle" fill="#212121">5</text>
+<text x="310.0" y="443.5" font-size="14" text-anchor="end" fill="#212121"><tspan font-weight="bold">PA3</tspan>  I2C clock / UART TX</text>
+<rect x="319.0" y="462.5" width="22" height="26" fill="#ffffff" stroke="#212121" stroke-width="2"/>
+<text x="330.0" y="479.5" font-size="12" text-anchor="middle" fill="#212121">6</text>
+<text x="310.0" y="480.5" font-size="14" text-anchor="end" fill="#212121"><tspan font-weight="bold">PA4</tspan>  I2C data / UART RX</text>
+<rect x="319.0" y="499.5" width="22" height="26" fill="#ffffff" stroke="#8e24aa" stroke-width="2"/>
+<text x="330.0" y="516.5" font-size="12" text-anchor="middle" fill="#8e24aa" font-weight="bold">7</text>
+<text x="310.0" y="517.5" font-size="14" text-anchor="end" fill="#8e24aa"><tspan font-weight="bold">VDD3</tspan>  3.3 V supply</text>
+<rect x="319.0" y="536.5" width="22" height="26" fill="#ffffff" stroke="#1565c0" stroke-width="2"/>
+<text x="330.0" y="553.5" font-size="12" text-anchor="middle" fill="#1565c0" font-weight="bold">8</text>
+<text x="310.0" y="554.5" font-size="14" text-anchor="end" fill="#1565c0"><tspan font-weight="bold">DVSS</tspan>  ground</text>
+<rect x="357.5" y="579.0" width="26" height="22" fill="#ffffff" stroke="#757575" stroke-width="2"/>
+<text x="370.5" y="594.0" font-size="12" text-anchor="middle" fill="#757575" font-weight="bold">9</text>
+<text transform="translate(375.5,610.0) rotate(-90)" font-size="14" text-anchor="end" fill="#757575"><tspan font-weight="bold">DVDDDEC</tspan>  LDO out</text>
+<rect x="394.5" y="579.0" width="26" height="22" fill="#ffffff" stroke="#757575" stroke-width="2"/>
+<text x="407.5" y="594.0" font-size="12" text-anchor="middle" fill="#757575" font-weight="bold">10</text>
+<text transform="translate(412.5,610.0) rotate(-90)" font-size="14" text-anchor="end" fill="#757575"><tspan font-weight="bold">VDDDEC_F</tspan>  flash LDO out</text>
+<rect x="431.5" y="579.0" width="26" height="22" fill="#ffffff" stroke="#212121" stroke-width="2"/>
+<text x="444.5" y="594.0" font-size="12" text-anchor="middle" fill="#212121">11</text>
+<text transform="translate(449.5,610.0) rotate(-90)" font-size="14" text-anchor="end" fill="#212121"><tspan font-weight="bold">PA5</tspan>  I2C clock</text>
+<rect x="468.5" y="579.0" width="26" height="22" fill="#ffffff" stroke="#212121" stroke-width="2"/>
+<text x="481.5" y="594.0" font-size="12" text-anchor="middle" fill="#212121">12</text>
+<text transform="translate(486.5,610.0) rotate(-90)" font-size="14" text-anchor="end" fill="#212121"><tspan font-weight="bold">PA6</tspan>  I2C data</text>
+<rect x="505.5" y="579.0" width="26" height="22" fill="#ffffff" stroke="#212121" stroke-width="2"/>
+<text x="518.5" y="594.0" font-size="12" text-anchor="middle" fill="#212121">13</text>
+<text transform="translate(523.5,610.0) rotate(-90)" font-size="14" text-anchor="end" fill="#212121"><tspan font-weight="bold">PA7</tspan>  PWM5</text>
+<rect x="542.5" y="579.0" width="26" height="22" fill="#ffffff" stroke="#212121" stroke-width="2"/>
+<text x="555.5" y="594.0" font-size="12" text-anchor="middle" fill="#212121">14</text>
+<text transform="translate(560.5,610.0) rotate(-90)" font-size="14" text-anchor="end" fill="#212121"><tspan font-weight="bold">PB0</tspan>  SPI CS</text>
+<rect x="579.5" y="579.0" width="26" height="22" fill="#ffffff" stroke="#212121" stroke-width="2"/>
+<text x="592.5" y="594.0" font-size="12" text-anchor="middle" fill="#212121">15</text>
+<text transform="translate(597.5,610.0) rotate(-90)" font-size="14" text-anchor="end" fill="#212121"><tspan font-weight="bold">PB1</tspan>  SPI data out</text>
+<rect x="616.5" y="579.0" width="26" height="22" fill="#ffffff" stroke="#212121" stroke-width="2"/>
+<text x="629.5" y="594.0" font-size="12" text-anchor="middle" fill="#212121">16</text>
+<text transform="translate(634.5,610.0) rotate(-90)" font-size="14" text-anchor="end" fill="#212121"><tspan font-weight="bold">PB2</tspan>  SPI data in</text>
+<rect x="659.0" y="536.5" width="22" height="26" fill="#ffffff" stroke="#212121" stroke-width="2"/>
+<text x="670.0" y="553.5" font-size="12" text-anchor="middle" fill="#212121">17</text>
+<text x="690.0" y="554.5" font-size="14" fill="#212121"><tspan font-weight="bold">PB3</tspan>  SPI clock / I2C data</text>
+<rect x="659.0" y="499.5" width="22" height="26" fill="#ffffff" stroke="#212121" stroke-width="2"/>
+<text x="670.0" y="516.5" font-size="12" text-anchor="middle" fill="#212121">18</text>
+<text x="690.0" y="517.5" font-size="14" fill="#212121"><tspan font-weight="bold">PB4</tspan>  UART TX</text>
+<rect x="659.0" y="462.5" width="22" height="26" fill="#ffffff" stroke="#212121" stroke-width="2"/>
+<text x="670.0" y="479.5" font-size="12" text-anchor="middle" fill="#212121">19</text>
+<text x="690.0" y="480.5" font-size="14" fill="#212121"><tspan font-weight="bold">PB5</tspan>  UART RX</text>
+<rect x="659.0" y="425.5" width="22" height="26" fill="#ffffff" stroke="#212121" stroke-width="2"/>
+<text x="670.0" y="442.5" font-size="12" text-anchor="middle" fill="#212121">20</text>
+<text x="690.0" y="443.5" font-size="14" fill="#212121"><tspan font-weight="bold">PB6</tspan>  I2C clock / 32k xtal out</text>
+<rect x="659.0" y="388.5" width="22" height="26" fill="#ffffff" stroke="#212121" stroke-width="2"/>
+<text x="670.0" y="405.5" font-size="12" text-anchor="middle" fill="#212121">21</text>
+<text x="690.0" y="406.5" font-size="14" fill="#212121"><tspan font-weight="bold">PB7</tspan>  I2C data / 32k xtal in</text>
+<rect x="659.0" y="351.5" width="22" height="26" fill="#ffffff" stroke="#2e7d32" stroke-width="2"/>
+<text x="670.0" y="368.5" font-size="12" text-anchor="middle" fill="#2e7d32" font-weight="bold">22</text>
+<text x="690.0" y="369.5" font-size="14" fill="#2e7d32"><tspan font-weight="bold">XC2</tspan>  24 MHz crystal</text>
+<rect x="659.0" y="314.5" width="22" height="26" fill="#ffffff" stroke="#2e7d32" stroke-width="2"/>
+<text x="670.0" y="331.5" font-size="12" text-anchor="middle" fill="#2e7d32" font-weight="bold">23</text>
+<text x="690.0" y="332.5" font-size="14" fill="#2e7d32"><tspan font-weight="bold">XC1</tspan>  24 MHz crystal</text>
+<rect x="659.0" y="277.5" width="22" height="26" fill="#ffffff" stroke="#8e24aa" stroke-width="2"/>
+<text x="670.0" y="294.5" font-size="12" text-anchor="middle" fill="#8e24aa" font-weight="bold">24</text>
+<text x="690.0" y="295.5" font-size="14" fill="#8e24aa"><tspan font-weight="bold">AVDD3</tspan>  3.3 V supply (RF)</text>
+<rect x="616.5" y="239.0" width="26" height="22" fill="#ffffff" stroke="#6d4c41" stroke-width="2"/>
+<text x="629.5" y="254.0" font-size="12" text-anchor="middle" fill="#6d4c41" font-weight="bold">25</text>
+<text transform="translate(634.5,230.0) rotate(-90)" font-size="14" fill="#6d4c41"><tspan font-weight="bold">ANT</tspan>  antenna</text>
+<rect x="579.5" y="239.0" width="26" height="22" fill="#ffffff" stroke="#c62828" stroke-width="2"/>
+<text x="592.5" y="254.0" font-size="12" text-anchor="middle" fill="#c62828" font-weight="bold">26</text>
+<text transform="translate(597.5,230.0) rotate(-90)" font-size="14" fill="#c62828"><tspan font-weight="bold">RESETB</tspan>  reset, active low</text>
+<rect x="542.5" y="239.0" width="26" height="22" fill="#ffffff" stroke="#212121" stroke-width="2"/>
+<text x="555.5" y="254.0" font-size="12" text-anchor="middle" fill="#212121">27</text>
+<text transform="translate(560.5,230.0) rotate(-90)" font-size="14" fill="#212121"><tspan font-weight="bold">PC1</tspan>  PWM2 inv.</text>
+<rect x="505.5" y="239.0" width="26" height="22" fill="#ffffff" stroke="#212121" stroke-width="2"/>
+<text x="518.5" y="254.0" font-size="12" text-anchor="middle" fill="#212121">28</text>
+<text transform="translate(523.5,230.0) rotate(-90)" font-size="14" fill="#212121"><tspan font-weight="bold">PC2</tspan>  SPI CS</text>
+<rect x="468.5" y="239.0" width="26" height="22" fill="#ffffff" stroke="#212121" stroke-width="2"/>
+<text x="481.5" y="254.0" font-size="12" text-anchor="middle" fill="#212121">29</text>
+<text transform="translate(486.5,230.0) rotate(-90)" font-size="14" fill="#212121"><tspan font-weight="bold">PC3</tspan>  SPI data out</text>
+<rect x="431.5" y="239.0" width="26" height="22" fill="#ffffff" stroke="#212121" stroke-width="2"/>
+<text x="444.5" y="254.0" font-size="12" text-anchor="middle" fill="#212121">30</text>
+<text transform="translate(449.5,230.0) rotate(-90)" font-size="14" fill="#212121"><tspan font-weight="bold">PC4</tspan>  I2C data / SPI in</text>
+<rect x="394.5" y="239.0" width="26" height="22" fill="#ffffff" stroke="#212121" stroke-width="2"/>
+<text x="407.5" y="254.0" font-size="12" text-anchor="middle" fill="#212121">31</text>
+<text transform="translate(412.5,230.0) rotate(-90)" font-size="14" fill="#212121"><tspan font-weight="bold">PC5</tspan>  I2C clock / SPI clk</text>
+<rect x="357.5" y="239.0" width="26" height="22" fill="#ffffff" stroke="#212121" stroke-width="2"/>
+<text x="370.5" y="254.0" font-size="12" text-anchor="middle" fill="#212121">32</text>
+<text transform="translate(375.5,230.0) rotate(-90)" font-size="14" fill="#212121"><tspan font-weight="bold">PC6</tspan>  PWM4</text>
+<rect x="60" y="804" width="14" height="14" fill="#c62828"/>
+<text x="84" y="816" font-size="14" fill="#212121">RESETB: touch to ground for a moment to restart the chip (no battery short needed)</text>
+<rect x="60" y="826" width="14" height="14" fill="#ef6c00"/>
+<text x="84" y="838" font-size="14" fill="#212121">SWS: Telink single-wire debug, for reading the flash</text>
+<rect x="60" y="848" width="14" height="14" fill="#1565c0"/>
+<text x="84" y="860" font-size="14" fill="#212121">Ground: pin 8 and the large centre pad under the chip</text>
+<rect x="60" y="870" width="14" height="14" fill="#8e24aa"/>
+<text x="84" y="882" font-size="14" fill="#212121">3.3 V supply</text>
+<rect x="60" y="892" width="14" height="14" fill="#2e7d32"/>
+<text x="84" y="904" font-size="14" fill="#212121">24 MHz crystal: leave alone</text>
+<rect x="60" y="914" width="14" height="14" fill="#757575"/>
+<text x="84" y="926" font-size="14" fill="#212121">Internal regulator outputs: never drive these</text>
+<rect x="60" y="936" width="14" height="14" fill="#6d4c41"/>
+<text x="84" y="948" font-size="14" fill="#212121">Antenna</text>
+<text x="980" y="986" font-size="12" text-anchor="end" fill="#616161">Redrawn from Telink datasheet DS-TLSR8232-E6 v0.8.5, Figure 1-4 and Table 1-2</text>
+</svg>

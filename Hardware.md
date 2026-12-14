@@ -31,6 +31,8 @@ Easy-to-reach pads labelled **5V**, **-5V**, **VDD**, **SDA**, **SCL**, plus one
 - VDD should be the 3.3 V rail (the chip runs on 1.8–3.6 V).
 - SDA / SCL: an I2C bus, most likely to the accelerometer.
 - SWS is **pin 1 (PC7)**. It has no labelled pad, but its trace runs through a **0 Ω resistor** with a good solder pad; continuity to pin 1 checked (2026-12-14).
+- Pad locations (photo, 2026-12-14): the **SWS pad** is at the top edge by the right-hand screw, next to the 0 Ω resistor and a flex cable (not shorted to it). **GND** is bottom left, labelled `GND` beside the battery leads. `5V+`, `5V-` and `VDD` are labelled in the middle of the board.
+- Battery: 3.7 V Li-Po, label ending `401425`, dated 2022-11. Display flex printed `FPC_V1.3`, `2021.12.16`.
 - Pin 21 isn't SWS. Our chip has 32 pins, so pin 21 is **PB7**: GPIO, I2C master data, or the 32 kHz crystal input. Pin 20 (PB6) is its I2C clock partner.
 - The 32-pin chip has a real reset pin, **RESETB (pin 26)**.
 

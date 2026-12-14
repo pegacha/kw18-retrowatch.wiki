@@ -49,8 +49,19 @@ The same setup is our **unbrick/recovery path** for custom firmware.
 
 **Shopping list:** a Blue Pill (STM32F103C8) plus an ST-Link to flash it (the proven route), or a 3.3 V USB-UART adapter and a TB-03F/TB-04 module for TLSRPGM; a few resistors, thin wire / pogo pins, maybe a fine soldering iron tip.
 
-## Plan B: BLE-only "dumper" (researched 2026-12-14, not built)
+## Plan B: BLE-only "dumper" (built 2026-12-14, not yet run on hardware)
 Plan A is stuck (the SWS line is held low), so this is now the main route. Nothing has been sent to the watch.
+
+**Built:** `firmware/dumper/` in the repo; its README has the full design, commands and remaining risks.
+- Restores the stock firmware first (backup copy in its own image, flag byte written last, then retires itself), then serves the flash over the watch's own `0x56FF` channel (new opcodes `60`–`69`).
+- Probes: pin snapshot, pin watch (buttons), open-drain I²C scan and register reads, analog registers, flash/chip IDs. Never drives a pin high, never touches PC7 (SWS).
+- Stuck (restore failed and stock can't boot): the Telink update service takes a new image into the stock bank. Otherwise it ignores writes.
+- Answers `0C` as an older KW18 (version 1); `pack.py` can fill in the real address and stock `0C` reply so the vendor app would offer its update.
+- Display stays dark while it runs (no pins known yet).
+- Tests: `make test` runs `restore.c` against simulated NOR flash with every single and double power cut (11,049 runs, all pass; deliberately broken variants are caught). `make check` lists every flash writer in the image. `test_pack.py` checks the packed image against a model of the stock update code.
+- Toolchain: Telink `tc32_gcc_v2.0` (hash pinned by the LT715 project), run in WSL; SDK from the LT715 repo. Neither is in our repo.
+
+**Before it touches the KW18:** the phone side in RetroWatch (battery/charger gate, send, receive, verify), and a rehearsal on a spare TLSR8232 device.
 
 **How the chip boots (Telink 8232 SDK, `telink_hawk_ble_sdk_v1.3.1`)**
 - Every image carries the magic `KNLT` at offset 8 (`.word 0x544c4e4b` in the startup code). The byte at +8, `0x4B`, is the **boot flag**.

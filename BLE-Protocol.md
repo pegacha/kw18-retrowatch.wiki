@@ -208,7 +208,11 @@ What the watch does with them (8232 SDK `otaWrite`, disassembled 2026-12-14):
 - Data packets go to the bank that isn't running, each read back after writing. A repeated index is ignored; a gap, a bad CRC-16 or a failed read-back makes it erase what it wrote and restart with the old firmware.
 - **The first data packet decides the CRC check.** Byte 6 = `0x5D` turns it on, but only together with byte 7 = `0x02`; byte 6 = `0x00` turns it off; anything else makes the watch drop the update at once. Learned the hard way on 2026-12-14 (see [[Log]]).
 - **The timeout doesn't always restart.** `bls_ota_procTimeout` erases and restarts only when no result handler is registered; with one, it just calls the handler (result 5). The KW18's stock firmware has one, and stays on its update screen after a stalled transfer. An end packet gets it out (below).
-- **The vendor app waits 3 s** after the start packet's write before sending data.
+- **How the vendor app sends an update** (AdorHealth 2.0.60, `BleService` + `FirmwareUpdateActivity`), which RetroWatch copies exactly since build-49:
+  1. `01 FF`; after Android confirms the write, wait **3 s**.
+  2. Data packets, always 20 bytes (the last one padded with `FF`), write without response, each sent after Android confirms the previous one plus a 1 ms handler hop.
+  3. `02 FF idx ~idx` naming the last index; after its confirmation, `02 FF`.
+  - No connection-priority or MTU request, no reads, and no other commands while it runs. It gives up at the first refused or failed write.
 - **Any end packet restarts the watch at once**, pass or fail. It passes only if the last index equals the size field / 16 and, when byte 6 of the image is `0x5D`, the CRC-32 matches. Only then is the boot flag set. The vendor app sends a second, 2-byte `02 FF` afterwards; it never arrives.
 - The whole transfer has a fixed time from the start packet: 30 s in the SDK (`blt_ota_timeout_us`), unless the firmware sets its own. Running out erases the partial copy and restarts with the old firmware.
 - Packets go write-without-response, the next one after Android reports the last written (as the vendor app does).

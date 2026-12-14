@@ -100,5 +100,30 @@ All read-only, except the I²C ones, which are open drain:
 
 ## Before it touches the KW18
 - [x] RetroWatch side (2026-12-14): **Settings → Watch firmware**, see [[Android App]]. Built and unit-tested, never used on a watch
-- [ ] Rehearsal on a spare TLSR8232 device (an M6-style band or the LT715 watch)
-- [ ] Explicit go-ahead
+- [x] ~~Rehearsal on a spare TLSR8232 device~~: there is none. Decided 2026-12-14: go ahead on the KW18 itself, accepting the risk, after hardening the part that runs before the restore (below)
+- [ ] Explicit go-ahead on the day
+
+### Where it could still go wrong
+Once the restore has finished, any crash, reset or flat battery just starts the stock firmware. The only window that can lose the watch is the code that runs **before** the restore finishes:
+- **Chip start-up and clock set-up.** These are the SDK's own calls, in the same order as the LT715 example that runs on real TLSR8232 hardware. The clock comes from the 24 MHz crystal, which every TLSR8232 needs for Bluetooth.
+- **The restore itself.** Covered by the power-cut simulation (every single and double cut).
+- **Flash writes crashing midway.** While the chip erases or writes, it can't run code from flash. `make check` now proves that the driver's inner routines, and everything they call down to `sleep_us`, are in RAM.
+- **RAM.** Our variables end at `0x80B4FC`, leaving about 2.8 KB of stack. The restore keeps its buffers outside the stack and goes under 100 bytes deep.
+
+If the restore stops on a check, which is plausible because the KW18's flash layout is unknown, the watch isn't lost as long as Bluetooth works. The flash can still be read, and a rescue image sent.
+
+Outside that window:
+- **The stock update code refuses safely.** It refuses an image over its size limit, a CRC mismatch, a gap or a timeout (30 s by default, from the start packet). In each case it erases the partial copy and restarts with the stock firmware.
+- **A bonded phone would try to encrypt the link,** which the dumper can't do. The app refuses to send while Android has the watch paired in its Bluetooth settings.
+
+### Send-day checklist
+1. Build and check: `make check`, `make test`, `python test/test_pack.py _build/dumper.bin`.
+2. `python pack.py _build/dumper.bin _build/kw18-dumper.bin`. The identity stays blank; the app fills it in. Then `DUMPER_IMAGE=<that file> gradlew :protocol:test`, which must print "DUMPER_IMAGE accepted".
+3. Copy `kw18-dumper.bin` to the phone. It's git-ignored and never goes in the repo.
+4. Watch on its charger, battery ≥ 60 %, close to the phone. No other app connected; the vendor app closed.
+5. RetroWatch → Settings → Watch firmware → choose the file. Every check must show ✓. Send.
+6. About 30–60 s of transfer, then the watch restarts. Expect the dumper: screen dark, the app reports "our dumper", restore "stock firmware restored".
+7. **Read the flash** and save a copy off the phone. Then the probes: chip IDs, pins with the buttons pressed, I²C on the SDA/SCL pads.
+8. **Back to stock.** The watch should come back as itself, version 2806.
+
+Built 2026-12-14: `kw18-dumper.bin`, 51,476 bytes, 3,218 packets, SHA-256 `3a616c22…3d7427`.

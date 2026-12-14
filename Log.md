@@ -5,7 +5,8 @@ Back to [[KW18 Overview|Home]]. Newest first.
 ## 2026-12-14: opened the watch
 - The chip is a **Telink TLSR8232** (markings `TLSR8232 / ZTC2215 / DS1792`), not the TLSR825x we guessed. It has its own SDK (8232 BLE SDK v1.3.0), not B85m. 16 KB SRAM; flash is 128 or 512 KB depending on the part.
 - The board inside is marked **KW28**.
-- None of pvvx's SWS tools list the 8232 as tested; TLSRPGM is the best bet, Telink's Burning EVK the fallback → [[Firmware Backup]]
+- Test points on the board: 5V, -5V, VDD, SDA, SCL and one going to chip pin 21. No SWS pad; SWS is pin 1 → [[Hardware]]
+- Found the [FitPro LT715 project](https://github.com/e-labInnovations/FitPro-LT715-TLSR8232): same chip, already dumped over SWS with a Blue Pill and pvvx's USB2Swire, with custom firmware built on the 8232 SDK. That's now Plan A → [[Firmware Backup]]
 
 ## 2026-12-13: first release
 - GitHub CLI logged in on the PC. Published **build-13** (all of 2026-12-12's work, tabs included) as a GitHub release. ✅ The phone updated itself from build 5.

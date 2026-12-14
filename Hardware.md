@@ -25,6 +25,34 @@ Back to [[KW18 Overview|Home]]
 | `0x56FF` | **Vendor command channel**: write `0x33F3`, notify `0x33F4` → [[BLE Protocol]] |
 | `00010203-0405-0607-0809-0a0b0c0d1912` | **Telink OTA** (write char `…0d2b12`) |
 
+## Test points on the board (2026-12-14)
+Easy-to-reach pads labelled **5V**, **-5V**, **VDD**, **SDA**, **SCL**, plus one unlabelled pad that traces to **chip pin 21**.
+- 5V / -5V are most likely the charger input and its ground (the back contacts). Not measured yet. **Don't feed 5 V into VDD.**
+- VDD should be the 3.3 V rail (the chip runs on 1.8–3.6 V).
+- SDA / SCL: an I2C bus, most likely to the accelerometer.
+- **There's no SWS pad.** SWS is **pin 1 (PC7)** on both packages, so it needs a wire on pin 1 or a via traced from it.
+- Pin 21 isn't SWS. It's **PC2** on the 24-pin chip (the LT715 uses it for its touch key) or **PB7** (I2C data / 32 kHz crystal) on the 32-pin one.
+
+## TLSR8232 pins (datasheet DS-TLSR8232-E6, v0.8.5)
+| | QFN24 (4×4 mm, F128 or F512) | QFN32 (5×5 mm, F512) |
+|---|---|---|
+| SWS (PC7) | 1 | 1 |
+| RESETB | none | 26 |
+| VDD3 (3.3 V) | 5 | 7 |
+| Ground | 6 (DVSS) and the centre pad | 8 (DVSS) and the centre pad |
+| Pin 21 | PC2 (SPI CS / GPIO) | PB7 (I2C data / GPIO / 32 kHz crystal in) |
+| 24 MHz crystal | 16, 17 | 22, 23 |
+
+SWS doesn't work while the chip is in deep sleep or suspend.
+
+## Same chip, different watch: FitPro LT715
+The [FitPro LT715 project](https://github.com/e-labInnovations/FitPro-LT715-TLSR8232) reverse-engineered a TLSR8232 (24-pin) watch end to end. Their findings carry over:
+- Flash dumped over SWS with a **Blue Pill (STM32F103C8)** running pvvx's USB2Swire firmware and their own `tlsr82-debugger-client.py`. The SoC ID reads **0x5316**.
+- The 24-pin chip has no reset pin, so power the watch first and run the client straight away. Their image fills 0x7D000 bytes.
+- Builds use `telink_hawk_ble_sdk_v1.3.1` with TC32 GCC 4.5.1, packaged as a Docker image.
+- Ghidra 12 ships a `Telink_TC32` processor module. Load the dump at base 0x0. TC32 isn't Thumb.
+- Their board: ST7735 128×128 TFT on SPI, touch key, vibration motor, battery on an ADC through a ÷4 divider. Ours has a different display, so the pins will differ.
+
 ## Why Telink matters
 - The OTA protocol is the stock Telink one with **no authentication**, so custom firmware can go on over BLE.
 - Telink publishes a dedicated **8232 BLE SDK** (v1.3.0 plus a patch), an 8232 Driver SDK (v1.2.0), the "8232 BLE SDK Developer Handbook" (AN_19112700-E) and the TC32 toolchain. Dev board: TLSR8232DK32D.
@@ -34,7 +62,9 @@ Back to [[KW18 Overview|Home]]
 ## To do when opening the watch
 - [x] Read the chip markings: TLSR8232; the board is marked KW28 (2026-12-14)
 - [ ] Photograph the PCB: chip package (24 or 32 pins), any external flash, battery spec
-- [ ] Find the test pads: **SWS**, GND, VCC (3.3 V), RST, and maybe UART TX/RX
+- [x] Find the test pads: 5V, -5V, VDD, SDA, SCL, pin 21. No SWS pad
+- [ ] Count the chip's pins (24 or 32) and find pin 1 (the dot)
+- [ ] Measure 5V / -5V / VDD with a multimeter
 - [ ] Identify the display (segment LCD? driver chip?), buttons, vibration motor, sensors
 
 ## Listings and other apps (checked 2026-12-13)

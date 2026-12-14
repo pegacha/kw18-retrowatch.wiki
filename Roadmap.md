@@ -9,7 +9,7 @@ Back to [[KW18 Overview|Home]]
 - [ ] Verify the protocol on the real watch with kw18tool
 - [ ] Open the watch, photograph the PCB, find the SWS pads (opened 2026-12-14: chip read, board marked KW28)
 - [ ] **Back up the flash** → [[Firmware Backup]]
-- [ ] Load the dump in Ghidra (TC32 isn't supported out of the box: look for a Ghidra TC32 processor module). Find the display driver, buttons, sensors
+- [ ] Load the dump in Ghidra (Ghidra 12 has a `Telink_TC32` processor module; load at base 0x0, as the FitPro LT715 project does). Find the display driver, buttons, sensors
 
 ## Phase 2: custom firmware
 - Build on Telink's 8232 BLE SDK, keeping Telink OTA so updates go over BLE.

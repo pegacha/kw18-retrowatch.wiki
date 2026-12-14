@@ -49,6 +49,7 @@ The Telink update service only takes data when the restore failed **and** the st
 - An update then goes into the stock bank, with room only up to the dumper. On success the SDK marks it valid and retires the dumper.
 - The new image can be a fixed dumper, the original firmware rebuilt from the dump, or our own firmware.
 - After a successful restore the service ignores writes, because an update would overwrite the stock firmware it just restored.
+- The SDK allows a whole update 30 s from its start packet; the dumper raises that to 200 s, for a stock-sized image. Above 268 s the chip's tick counter would wrap.
 
 ## Identity
 The dumper uses the watch's command channel and the name `KW18`.
@@ -98,6 +99,6 @@ All read-only, except the I²C ones, which are open drain:
 - Neither is in our repo. Commands are in `firmware/dumper/README.md`.
 
 ## Before it touches the KW18
-- [ ] RetroWatch side: charger and battery check, send, receive and verify the dump, probe screen
+- [x] RetroWatch side (2026-12-14): **Settings → Watch firmware**, see [[Android App]]. Built and unit-tested, never used on a watch
 - [ ] Rehearsal on a spare TLSR8232 device (an M6-style band or the LT715 watch)
 - [ ] Explicit go-ahead

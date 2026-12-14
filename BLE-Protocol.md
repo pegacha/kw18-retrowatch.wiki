@@ -203,10 +203,17 @@ Captured:
 2. Data packets: `[index LE16][16 bytes, FF-padded][CRC16 LE]`. The CRC is reflected, poly `0xA001`, init `0xFFFF`, over the first 18 bytes
 3. `[02, FF, lastIdx LE16, ~lastIdx LE16]` end
 
+What the watch does with them (8232 SDK `otaWrite`, disassembled 2026-12-14):
+- Without the start packet, the first data packet makes it give up and restart.
+- Data packets go to the bank that isn't running, each read back after writing. A repeated index is ignored; a gap, a bad CRC-16 or a failed read-back makes it erase what it wrote and restart with the old firmware.
+- **Any end packet restarts the watch at once**, pass or fail. It passes only if the last index equals the size field / 16 and, when byte 6 of the image is `0x5D`, the CRC-32 matches. Only then is the boot flag set. The vendor app sends a second, 2-byte `02 FF` afterwards; it never arrives.
+- The whole transfer has a fixed time from the start packet: 30 s in the SDK (`blt_ota_timeout_us`), unless the firmware sets its own. Running out erases the partial copy and restarts with the old firmware.
+- Packets go write-without-response, the next one after Android reports the last written (as the vendor app does).
+
 > [!warning] Do not run OTA until the stock firmware is backed up: [[Firmware Backup]]
 
 ## Dumper commands
-Only our [[Dumper Firmware]] answers these; the stock firmware ignores them. Same service and characteristics (`0x56FF`, write `0x33F3`, notify `0x33F4`), same failure rule (`opcode | 0x80`). Addresses are 3 bytes, numbers little-endian. The dumper also answers `01` (time echo) and `0C` (device info, as version 1).
+Only our [[Dumper Firmware]] answers these. What the stock firmware does with them is untested, so the app sends them only while the watch reports version < 100 (the dumper). Same service and characteristics (`0x56FF`, write `0x33F3`, notify `0x33F4`), same failure rule (`opcode | 0x80`). Addresses are 3 bytes, numbers little-endian. The dumper also answers `01` (time echo) and `0C` (device info, as version 1).
 
 | Op | Command | Reply |
 |---|---|---|

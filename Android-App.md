@@ -41,6 +41,7 @@ Kotlin 2.4.21 · AGP 9.5.3 · Gradle 9.9.4 · Jetpack Compose (BOM 2026.12.00) �
 | `phone` | `BatteryAlert` | phone notification when the watch is at 15 % or less, once per discharge |
 | `appearance` | `Appearance`, `AppearanceStore` | theme mode, colour style, accent, pure black, outlines, background pattern, parallax |
 | `update` | `AppUpdater`, `ReleaseChecker`, `UpdateInstaller`, `InstallResultReceiver` | self-update from GitHub releases, see [[#Updates]] |
+| `firmware` | `DumperClient` (+ `ui/FirmwareScreen`, `ui/FirmwareViewModel`; protocol: `TelinkOta`, `FirmwareImage`, `Dumper`) | Settings → Watch firmware: sends the [[Dumper Firmware]], reads the flash, probes the board, see [[#Firmware screen]] |
 | `service` | `StartupReceiver` | restarts the watch connection after a reboot or an update |
 | `data` | `WatchPreferences`, `Permissions` | saved watch address; runtime permission sets per Android version |
 | `ui` | `MainActivity`, `MainScreen`, `MainViewModel` | setup (permissions → pair), then four tabs on a bottom bar, see [[#Screens]] |
@@ -153,6 +154,31 @@ Setup and limits:
 - The first self-update after an adb install asks for a tap (a notification). From then on the app owns its updates and Android 12+ installs them silently.
 - Publishing needs the GitHub CLI logged in on the PC (`gh auth login`, done 2026-12-13).
 
+## Firmware screen
+**Settings → Watch firmware**, for the [[Dumper Firmware]]. Built 2026-12-14, never used on a watch.
+
+- **Stock firmware running:** choose a packed dumper image (`pack.py` output) from the phone's files. Before **Send to the watch** is enabled, the screen ticks off every check:
+  - connected, and the stock device info read;
+  - the image checks out like the watch would check it (KNLT, size field, CRC-32);
+  - it's our dumper, with an identity block;
+  - it fits in 124 KB;
+  - battery at least 60 %.
+
+  A dialog then asks to confirm "on its charger" and "I understand the risk". The app fills in the identity block (the watch's address, and its own `0C` reply with version 1) and fixes the CRC. It then sends the image, with nothing else going out meanwhile.
+- **Dumper running** (device info version < 100):
+  - restore status, with a **Back to stock** restart once the restore is done;
+  - **Read the flash**: 4 KB at a time, each checked against the dumper's CRC and retried up to 4 times. The copy is kept in the app's private storage with its SHA-256; **Save a copy** exports it;
+  - chip and flash IDs;
+  - pin snapshot, and a pin watch that names each pin that changed (for finding the buttons);
+  - I²C scan and register reads on any pin pair (pins typed as `PB3`);
+  - analog registers.
+- **Dumper stuck** (restore failed, the dumper takes updates): the same image sender as a rescue path. It checks the image fits before the dumper.
+- Safety in the app:
+  - Dumper opcodes only go out while the watch reports version < 100.
+  - Device info is forgotten on every disconnect, so a stale reply can't make the stock firmware look like the dumper.
+  - After a transfer, the next connection clears Android's cached service list (the hidden `BluetoothGatt.refresh()`), because the address stays the same.
+- Unit tests: `TelinkOta`, `FirmwareImage`, `Dumper` (protocol module). The image tests run the packets through a model of the watch's update code. Its CRC is computed with the SDK's own table, and its vectors come from `pack.py`.
+
 ## Build
 ```powershell
 cd android                       # from the repo folder
@@ -182,4 +208,5 @@ The SDK lives at `%USERPROFILE%\Android\Sdk`. `android/local.properties` (not in
 - [x] ✅ 2026-12-13: vibrate, test notification and Health Connect copy work
 - [ ] Notification app switches: built, not yet tried
 - [ ] Build-29, built, not yet tried: battery log (battery.db, every change + every 15 min while connected, 90 days), Watch tab → Battery: runs-out time, %/day, full-charge life (least-squares fit of the current discharge, or total drop / total time of earlier ones), day/week/month chart with dashed forecast and shaded charging, last 7 days used/charged. Unit tests in app/src/test (BatteryAnalysisTest)
+- [ ] Firmware screen (Settings → Watch firmware): built and unit-tested, never used on a watch. See [[#Firmware screen]]
 - [ ] Build-28, built, not yet tried: incoming calls on the watch (ringing-call notifications, which were dropped as "ongoing" before), reject key `1F` hangs up (needs ANSWER_PHONE_CALLS, Android 9+), Do Not Disturb respected (Ranking.matchesInterruptionFilter), low watch battery alert at 15% (re-arms at 30% or charging), CSV export of all slots (Phone tab → Your data)

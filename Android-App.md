@@ -208,5 +208,5 @@ The SDK lives at `%USERPROFILE%\Android\Sdk`. `android/local.properties` (not in
 - [x] ✅ 2026-12-13: vibrate, test notification and Health Connect copy work
 - [ ] Notification app switches: built, not yet tried
 - [ ] Build-29, built, not yet tried: battery log (battery.db, every change + every 15 min while connected, 90 days), Watch tab → Battery: runs-out time, %/day, full-charge life (least-squares fit of the current discharge, or total drop / total time of earlier ones), day/week/month chart with dashed forecast and shaded charging, last 7 days used/charged. Unit tests in app/src/test (BatteryAnalysisTest)
-- [ ] Firmware screen (Settings → Watch firmware): built and unit-tested, never used on a watch. See [[#Firmware screen]]
+- [ ] Firmware screen (Settings → Watch firmware, build-44): built and unit-tested, never used on a watch. See [[#Firmware screen]]
 - [ ] Build-28, built, not yet tried: incoming calls on the watch (ringing-call notifications, which were dropped as "ongoing" before), reject key `1F` hangs up (needs ANSWER_PHONE_CALLS, Android 9+), Do Not Disturb respected (Ranking.matchesInterruptionFilter), low watch battery alert at 15% (re-arms at 30% or charging), CSV export of all slots (Phone tab → Your data)

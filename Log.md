@@ -7,7 +7,7 @@ Back to [[KW18 Overview|Home]]. Newest first.
 - The board inside is marked **KW28**.
 - The chip has 32 pins → **TLSR8232F512ET32**: 512 KB flash, and a reset pin (26). Pin 21 is PB7.
 - Test points on the board: 5V, -5V, VDD, SDA, SCL and one going to chip pin 21. No SWS pad; SWS is pin 1 → [[Hardware]]
-- Wrote **swsdump**: an M5StickS3 firmware that reads the flash over SWS, plus a PC script that saves it, reading every chunk until it agrees (twice, or three times after any mismatch). Read-only by design. The PC side is tested against a simulated StickS3; the firmware hasn't been compiled or run on hardware yet → [[Firmware Backup]]
+- Wrote **swsdump**: an M5StickS3 firmware that reads the flash over SWS, plus a PC script that saves it, reading every chunk until it agrees (twice, or three times after any mismatch). Read-only by design. The PC side is tested against a simulated StickS3. The firmware compiles cleanly (ESP32 Arduino core 4.0.0) and a ready-to-flash image is in the repo; not run on hardware yet. Wiring settled on G1 → SWS plus GND, no resistor or reset wire → [[Firmware Backup]]
 - Flash dumps no longer go in the repo: they're the vendor's firmware, and the repo is public. `backup/` and `*.bin` are git-ignored.
 - Found the [FitPro LT715 project](https://github.com/e-labInnovations/FitPro-LT715-TLSR8232): same chip, already dumped over SWS with a Blue Pill and pvvx's USB2Swire, with custom firmware built on the 8232 SDK. That's now Plan A → [[Firmware Backup]]
 

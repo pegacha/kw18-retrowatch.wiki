@@ -27,7 +27,7 @@ Telink chips have a single-wire debug interface (**SWS**) that can read and writ
 1. Open the watch and find the pads: **SWS, GND, VCC 3.3 V** (RST helps).
    On our board there's **no SWS pad**: SWS is chip **pin 1**, so solder a thin wire to it or to a via traced from it. VDD and ground have pads.
 2. Wire a programmer to SWS.
-   - **Our own: an M5StickS3** running [swsdump](https://github.com/pegacha/kw18-retrowatch/tree/main/tools/swsdump) (written 2026-12-14, **not yet tested on the watch**). Grove port: black GND, yellow G9 → SWS (pin 1) through 1 kΩ, white G10 → RESETB (pin 26, optional), red 5 V left off. `tools/swsdump/swsdump.py COM5 dump.bin` reads all 512 KB. It only reads: no flash erase or write command exists in it.
+   - **Our own: an M5StickS3** running [swsdump](https://github.com/pegacha/kw18-retrowatch/tree/main/tools/swsdump) (written 2026-12-14, **not yet tested on the watch**). Two wires: StickS3 G1 (Hat header pin 7) → SWS (chip pin 1), and GND. A series resistor and the reset wire (G10 → pin 26) are optional. A ready-built image flashes from the browser (esptool-js) at 0x0. `tools/swsdump/swsdump.py COM5 dump.bin` reads all 512 KB. It only reads: no flash erase or write command exists in it.
    - If that doesn't work, the route **proven on the TLSR8232** is the [FitPro LT715 project](https://github.com/e-labInnovations/FitPro-LT715-TLSR8232)'s:
    - A **Blue Pill (STM32F103C8)** flashed with pvvx's USB2Swire firmware, and their `tlsr82-debugger-client.py` (`dump_flash`, `get_soc_id`, which should read 0x5316).
    - Wiring: Blue Pill A7 through 1 kΩ, and A6 directly, to SWS; GND to GND; 3V3 to 3V3 only if the watch isn't on its battery.

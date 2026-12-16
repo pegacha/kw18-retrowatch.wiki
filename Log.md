@@ -9,6 +9,18 @@ Back to [[KW18 Overview|Home]]. Newest first.
   - Links that get through to the watch's own request (**62.5 ms, latency 20, 6 s timeout**) stay up for minutes.
 - The watch doesn't restart when a link drops, its battery read about 50 %, and the phone's Wi-Fi is on 5 GHz, so none of those explain it. The stock firmware just can't keep up with a fast link → [[BLE Protocol]].
 - build-52: an update (and **End a stuck update**) now waits for the link to settle on the watch's slow setting, up to 30 s, then 3 s of quiet, before the first packet. Android's saved service list is cleared only after a complete transfer, or when the update service is missing, since a full re-read is the phase the watch can't survive.
+- **The dumper is on the watch.** With build-53 (battery minimum lowered to the vendor app's 20 %), the sixth send went through: all 3,221 packets in about 47 s, the link steady at 22.5 ms. The watch restarted into the dumper (version 1, 4 services). Its restore reported **done, no error**: stock image intact at 0x0 (113,124 bytes), stock boot flag set again. It answers in about 40 ms. Chip IDs: flash `0x134051` (512 KB), chip `0x5316`.
+- **Flash read twice: both 524,288 bytes, identical** (SHA-256 `7534b176…54ba61`). Kept outside the repo. Map:
+  - 0x00000–0x1BFFF stock firmware (`KNLT` flag set, byte 6/7 = 00 00, so no CRC check), 0x1E000 one more used sector;
+  - 0x20000–0x2CFFF our dumper (flag cleared, as designed);
+  - 0x3C000–0x67FFF 176 KB of what looks like graphics (fonts, watch faces);
+  - 0x6E000–0x74FFF 28 KB, not yet identified;
+  - 0x76000 the watch's own Bluetooth address and calibration (the SDK's MAC sector);
+  - 0x78000–0x7AFFF records with timestamps, most likely the activity and sleep history.
+- Pins, from the dumper's pin watch: the **button is PC7**, the SWS pin itself, low while pressed; the **"touch" is PC2**, high while touched. PB2 went low when the user touched the charger contact, so it's most likely charger detect. Table in [[Hardware]].
+- The user decided the stock firmware will be made public. The full dump stays private (address, history, notification texts at 0x1E000). The public copy is `firmware/stock/kw18-stock-2806.bin`: the full 512 KB layout with only the firmware (0x00000–0x1BFFF) and the graphics (0x3C000–0x67FFF) kept, everything else `FF`. Firmware image alone: 113,124 bytes, SHA-256 `33e2cd1d…93639e`. The `A5:48:E3` in the firmware is the address prefix every KW18 shares; each watch's own last three bytes are in the blanked 0x76000 sector.
+- **Back to stock**: the user tapped Restart; the watch came back at once as version 2806 with its 7 services. The whole round trip (stock → dumper → stock) worked as designed.
+- The app's usual sync after connecting sent stock commands to the dumper too. The dumper ignores opcodes below its own range, so it did no harm.
 - Side note: the build PC's PATH gained two entries in quote marks, which broke Gradle's unit-test runner (the test JVM couldn't start). Running Gradle with the quotes stripped from PATH in that shell works.
 
 ## 2026-12-14: opened the watch

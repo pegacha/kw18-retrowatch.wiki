@@ -36,6 +36,22 @@ Easy-to-reach pads labelled **5V**, **-5V**, **VDD**, **SDA**, **SCL**, plus one
 - Pin 21 isn't SWS. Our chip has 32 pins, so pin 21 is **PB7**: GPIO, I2C master data, or the 32 kHz crystal input. Pin 20 (PB6) is its I2C clock partner.
 - The 32-pin chip has a real reset pin, **RESETB (pin 26)**.
 
+## Pins read by the dumper (2026-12-16)
+Read on the watch with the dumper's pin snapshot and pin watch, while the user pressed the button and touched the screen.
+
+| Pin | Chip pin | Idle | Seen | Meaning |
+|---|---|---|---|---|
+| **PC7** | 1 (SWS) | high | **low while pressed** | **the physical button**, active low; the pin stays in SWS mode |
+| **PC2** | 28 | low | **high while touched** | **the "touch" input**, active high (a touch chip's output) |
+| **PB2** | 16 | high | **low while the charger contact was touched** | most likely **charger detect**, active low |
+| PA2, PA5 | 4, 11 | low | no change | unknown |
+| PC1, PC3, PC5 | 27, 29, 31 | low | no change | unknown |
+| everything else | | high | no change | |
+
+- In GPIO mode: all of port A and port B, and PC0, PC1, PC6. PC2–PC5 and PC7 are in their other function, and still readable.
+- **The button shares the SWS pin.** Pressing it pulls SWS to ground, so the button must stay untouched during SWS work. Its contact is also another place to reach SWS.
+- Flash `0x134051` (maker 0x51, 512 KB), chip ID `0x5316`.
+
 ## TLSR8232 pins (datasheet DS-TLSR8232-E6, v0.8.5)
 ![TLSR8232F512ET32 pinout, top view, with reset, SWS, ground and supplies marked](attachments/TLSR8232-QFN32-pinout.svg)
 

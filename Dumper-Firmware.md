@@ -120,7 +120,7 @@ Outside that window:
 1. Build and check: `make check`, `make test`, `python test/test_pack.py _build/dumper.bin`.
 2. `python pack.py _build/dumper.bin _build/kw18-dumper.bin`. The identity stays blank; the app fills it in. Then `DUMPER_IMAGE=<that file> gradlew :protocol:test`, which must print "DUMPER_IMAGE accepted".
 3. Copy `kw18-dumper.bin` to the phone. It's git-ignored and never goes in the repo.
-4. Watch on its charger, battery ≥ 60 %, close to the phone. No other app connected; the vendor app closed.
+4. Watch on its charger if possible, battery ≥ 20 % (the app's minimum since build-53, as in the vendor app), close to the phone. No other app connected; the vendor app closed.
 5. RetroWatch → Settings → Watch firmware → choose the file. Every check must show ✓. Send.
 6. The app first waits for the link to settle on the watch's slow setting (build-52+). If the transfer then stops, the watch stays on its update screen with the stock firmware: reconnect and use **End a stuck update**. If every packet arrives, the watch restarts. Expect the dumper: screen dark, the app reports "our dumper", restore "stock firmware restored".
 7. **Read the flash** and save a copy off the phone. Then the probes: chip IDs, pins with the buttons pressed, I²C on the SDA/SCL pads.

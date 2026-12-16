@@ -162,7 +162,7 @@ Setup and limits:
   - the image checks out like the watch would check it (KNLT, size field, CRC-32);
   - it's our dumper, with an identity block;
   - it fits in 124 KB;
-  - battery at least 60 %.
+  - battery at least 20 %, the vendor app's own minimum (60 % before build-53).
 
   A dialog then asks to confirm "on its charger" and "I understand the risk". The app fills in the identity block (the watch's address, and its own `0C` reply with version 1) and fixes the CRC. It then sends the image, with nothing else going out meanwhile.
 - **Dumper running** (device info version < 100):

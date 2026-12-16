@@ -177,6 +177,13 @@ Setup and limits:
   - Dumper opcodes only go out while the watch reports version < 100.
   - Device info is forgotten on every disconnect, so a stale reply can't make the stock firmware look like the dumper.
   - After a transfer, the next connection clears Android's cached service list (the hidden `BluetoothGatt.refresh()`), because the address stays the same.
+- **End a stuck update** (stock firmware, build-48+): sends an end packet, which restarts a watch left on its update screen. The update is short of its packets, so the watch comes back on the firmware it had.
+- **Bluetooth log** (build-50+), at the bottom: the last 400 link events with times, and **Copy log**. It records:
+  - link up/down with Android's status (8 = the watch went silent, 19 = the watch hung up, 22 = the phone did);
+  - connection parameters whenever they change;
+  - MTU, and whether the update service was found;
+  - refused writes with Android's code (201 busy);
+  - transfer progress every 32 packets.
 - Unit tests: `TelinkOta`, `FirmwareImage`, `Dumper` (protocol module). The image tests run the packets through a model of the watch's update code. Its CRC is computed with the SDK's own table, and its vectors come from `pack.py`.
 
 ## Build

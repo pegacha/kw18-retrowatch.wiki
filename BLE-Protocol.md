@@ -11,6 +11,12 @@ Implemented in the PC tool at `tools/kw18tool/protocol.py`.
 | `0x56FF` | `0x33F4` notify | replies / events ← watch |
 | Telink OTA `…0a0b0c0d1912` | `…0d2b12` write (no response) | firmware update |
 
+**The watch can't keep up with a fast link** (seen in Android's log, 2026-12-16):
+- Android opens each link at 30 ms, runs it at 7.5 ms while it reads the services, then takes the watch's own requests: first 15–20 ms with latency 4 and a 2 s timeout, then **62.5 ms, latency 20, 6 s timeout**.
+- Many connections fail before the first exchange (status 62), and others die during the 7.5 ms phase (status 8, the watch silent).
+- Links that reach 62.5 ms stay up. Replies then come slowly: a few seconds is normal.
+- So RetroWatch holds a firmware update until the link runs at the watch's own setting (build-52).
+
 ## Framing
 - Every packet is **20 bytes** with the opcode in byte 0. Unused bytes are 0.
 - Long commands are split into packets: bytes 0–1 are repeated, byte 2 is a sequence number (start value + packet index, or just the index for opcode `0x2C`), then 16 data bytes, then a trailing `0`.
@@ -214,7 +220,7 @@ What the watch does with them (8232 SDK `otaWrite`, disassembled 2026-12-14):
   3. `02 FF idx ~idx` naming the last index; after its confirmation, `02 FF`.
   - No connection-priority or MTU request, no reads, and no other commands while it runs. It gives up at the first refused or failed write.
 - **Any end packet restarts the watch at once**, pass or fail. It passes only if the last index equals the size field / 16 and, when byte 6 of the image is `0x5D`, the CRC-32 matches. Only then is the boot flag set. The vendor app sends a second, 2-byte `02 FF` afterwards; it never arrives.
-- The whole transfer has a fixed time from the start packet: 30 s in the SDK (`blt_ota_timeout_us`), unless the firmware sets its own. Running out erases the partial copy and restarts with the old firmware.
+- The whole transfer has a fixed time from the start packet: 30 s in the SDK (`blt_ota_timeout_us`), unless the firmware sets its own. What running out does depends on the result handler (above): on the KW18 the watch stays on its update screen with the old firmware.
 - Packets go write-without-response, the next one after Android reports the last written (as the vendor app does).
 
 > [!warning] Do not run OTA until the stock firmware is backed up: [[Firmware Backup]]

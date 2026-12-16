@@ -2,6 +2,15 @@
 
 Back to [[KW18 Overview|Home]]. Newest first.
 
+## 2026-12-16: the watch's flaky link
+- Watched the phone's Android log over adb, with no update running. **Most connections to the watch die on the watch's side**:
+  - many never get going (Android status 62: the watch never answered after the connect request);
+  - others die while Android runs the link at **7.5 ms** to read the services. Several died exactly 5 s (Android's timeout) after that switch. Once the watch went silent while still answering basic link requests, with its service list half read.
+  - Links that get through to the watch's own request (**62.5 ms, latency 20, 6 s timeout**) stay up for minutes.
+- The watch doesn't restart when a link drops, its battery read about 50 %, and the phone's Wi-Fi is on 5 GHz, so none of those explain it. The stock firmware just can't keep up with a fast link → [[BLE Protocol]].
+- build-52: an update (and **End a stuck update**) now waits for the link to settle on the watch's slow setting, up to 30 s, then 3 s of quiet, before the first packet. Android's saved service list is cleared only after a complete transfer, or when the update service is missing, since a full re-read is the phase the watch can't survive.
+- Side note: the build PC's PATH gained two entries in quote marks, which broke Gradle's unit-test runner (the test JVM couldn't start). Running Gradle with the quotes stripped from PATH in that shell works.
+
 ## 2026-12-14: opened the watch
 - The chip is a **Telink TLSR8232** (markings `TLSR8232 / ZTC2215 / DS1792`), not the TLSR825x we guessed. It has its own SDK (8232 BLE SDK v1.3.0), not B85m. 16 KB SRAM; flash is 128 or 512 KB depending on the part.
 - The board inside is marked **KW28**.

@@ -113,7 +113,7 @@ Once the restore has finished, any crash, reset or flat battery just starts the 
 If the restore stops on a check, which is plausible because the KW18's flash layout is unknown, the watch isn't lost as long as Bluetooth works. The flash can still be read, and a rescue image sent.
 
 Outside that window:
-- **The stock update code refuses safely.** It refuses an image over its size limit, a CRC mismatch, a gap or a timeout (30 s by default, from the start packet). In each case it erases the partial copy and restarts with the stock firmware.
+- **The stock update code refuses safely.** It refuses an image over its size limit, a CRC mismatch or a gap, erases the partial copy and restarts with the stock firmware. On a timeout (30 s by default, from the start packet) the KW18 stays on its update screen instead, still on the stock firmware; **End a stuck update** gets it out.
 - **A bonded phone would try to encrypt the link,** which the dumper can't do. The app refuses to send while Android has the watch paired in its Bluetooth settings.
 
 ### Send-day checklist
@@ -122,7 +122,7 @@ Outside that window:
 3. Copy `kw18-dumper.bin` to the phone. It's git-ignored and never goes in the repo.
 4. Watch on its charger, battery ≥ 60 %, close to the phone. No other app connected; the vendor app closed.
 5. RetroWatch → Settings → Watch firmware → choose the file. Every check must show ✓. Send.
-6. The transfer must finish within about 30 s of starting: the stock firmware drops a slower one (safely). Then the watch restarts. Expect the dumper: screen dark, the app reports "our dumper", restore "stock firmware restored".
+6. The app first waits for the link to settle on the watch's slow setting (build-52+). If the transfer then stops, the watch stays on its update screen with the stock firmware: reconnect and use **End a stuck update**. If every packet arrives, the watch restarts. Expect the dumper: screen dark, the app reports "our dumper", restore "stock firmware restored".
 7. **Read the flash** and save a copy off the phone. Then the probes: chip IDs, pins with the buttons pressed, I²C on the SDA/SCL pads.
 8. **Back to stock.** The watch should come back as itself, version 2806.
 

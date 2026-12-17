@@ -85,7 +85,7 @@ Traced in the disassembly of 2806. Pin numbers in the code are the SDK's (`0x000
 | **PA5** | 11 | **vibration motor** | on = output high with the 10 kΩ pull-up; off = low with the 100 kΩ pull-down |
 | **PB1** | 15 | **battery voltage** | ADC |
 | PB2 | 16 | charger detect, active low | input with interrupt |
-| PB3 | 17 | switched with the display (most likely) | set as an output and driven high at `0xEEF4` just before the display set-up (`0x5BE8`), low again on that function's other branch and before deep sleep (`0x1FB0`). RetroWatch's display works without it, so what exactly it powers is open |
+| PB3 | 17 | switched with the display (most likely) | set as an output and driven high at `0xEEF4` just before the display set-up (`0x5BE8`), low again on that function's other branch and before deep sleep (`0x1FB0`). the stock firmware sets its level from a stored setting (`0xEEF4`: high or low, then the same display set-up either way). RetroWatch leaves it alone and its display works; 18 drove it high as a guess during a blank-panel scare that turned out to be the ribbon cable, 19 leaves it alone again |
 | PB5 | 19 | switched off for sleep, pulsed around ADC reads | driven low before the off/sleep wake pins are armed (`0x2CFC`), high again after; low then high inside the ADC routine (`0x3CB4`). Most likely the enable of a sensor or of a measuring divider |
 | PB4 | 18 | an analog voltage | read by the same ADC routine as the battery (`0x3CB4`, called with PB1 = `0x102` and PB4 = `0x110` from the state machine at `0x21DC`). What it measures isn't known yet |
 | **PB6, PB7** | 20, 21 | **accelerometer I²C** (the SCL / SDA pads) | hardware I²C master |

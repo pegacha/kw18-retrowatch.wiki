@@ -2,6 +2,11 @@
 
 Back to [[KW18 Overview|Home]]. Newest first.
 
+## 2026-12-17 (night): blank screen was the ribbon cable; RetroWatch 18, then 19
+- **Blank panel, working backlight** on 17, then on 15 (a 10 s hold went back to it), then on 18; Bluetooth, commands and the motor all worked. Reseating the display's ribbon cable brought the picture back. Lesson: a blank panel with a working backlight is a connection fault first.
+- **18** drove PB3 high as a guess (the stock firmware sets PB3 from a stored setting before each display set-up, `0xEEF4`), added the pin report (`64`) and a 20% battery floor: keep, go back and update preparation refuse below 20% (error 20), the 10 s hold only restarts, and the app (build 87) won't send below 20% or with the level unknown. 18 went over 17 the normal way: preparation in 17, the transfer into the second bank and 18's first start there all worked on the watch. It was never kept; the resets ended its trial and 17 runs, kept.
+- **19** = 18 without the PB3 change: the display code is 17's again. In the catalog; to be sent over 17 and kept, which proves the last step (a keep in the second bank).
+
 ## 2026-12-17 (evening): 15 stuck after an update try; rescued over Bluetooth into RetroWatch 17, kept ✅
 - **What happened.** After an update to 16 was started from 15, the watch came back in rescue mode, error 10, even after restarts. A full read of the flash over Bluetooth (read-only commands) showed 15's code intact, bank 0 erased by the update preparation, and two damaged spots in 15's backup area: 25 bytes of zeros over the record of the stock copy, and the kept mark zeroed.
 - **Cause.** Keep and the update preparation wrote three constants straight from flash. The SDK's flash driver reads a write's data while the flash is taking the write command, so data in flash comes back as garbage (the SDK's `flash.c` warns about it). The retries "succeeded" because the values were zeros. The simulations couldn't catch it: their flash doesn't care where data comes from. 16 had the same writes and was never sent.

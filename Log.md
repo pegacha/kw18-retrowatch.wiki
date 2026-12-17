@@ -2,6 +2,16 @@
 
 Back to [[KW18 Overview|Home]]. Newest first.
 
+## 2026-12-17 (afternoon): the display keeps settings across restarts
+- Photos of RetroWatch 13: with type 9's table the face fits and is upright, but white on the background and blue digits; after a 3 s hold (type 4's table) it was upside down, white background, **red** digits. Neither table switches colour inversion on, yet both pictures are inverted: **restarting the chip doesn't reset the panel**, and RetroWatch 11's first table (with `21`, inversion on) left it on. Red is inverted cyan; blue is inverted cyan with red and blue swapped.
+- RetroWatch 14 sends the display's software reset (`01`) before every set-up, so each table starts from the state after power-on, as the stock tables expect. Which type is right can then be told with the 3 s hold.
+- The button's 3 s and 10 s holds now act while the button is still down, not on release (the user found waiting for the release odd).
+
+## 2026-12-17 (midday): RetroWatch's own update path works; sends now survive drops
+- **RetroWatch 13 went in through kept RetroWatch 11's own update path, all the way**: the first update from our firmware to our firmware. The face is now right side up and fits the glass. **The colours are still inverted**, so the panel may not be type 9 after all: type 4 turns the picture the same way and has the same offset.
+- Earlier tries had stopped with "no confirmation from Android": the watch stopped taking packets for 5 s with the link still up.
+- From RetroWatch's update receiver (`otaWrite` in the SDK library): packets at or below the last index are ignored, and a disconnect doesn't reset anything. So the app now **carries on a send after a stall or a drop** (build 65): it restarts the link itself, waits for the watch's own setting, and resumes 64 packets back, without the start packet. Tested against the receiver model, now matching the disassembly: a resumed send leaves exactly the same flash; a gap or a second start packet is refused.
+
 ## 2026-12-17 (late morning): RetroWatch runs on the watch
 - With app build 61, *End a stuck update* got the watch off its update screen, and **the next send of RetroWatch 11 went through**. RetroWatch 11 started (on trial) and showed its face: **the first time our own firmware has run on the KW18.**
 - The face was upside down, with inverted, red/blue-swapped colours, and shifted so its top 24 rows were off the glass. The panel is the stock firmware's **type 9**, and every type has its own row/column offset → [[Hardware]]. RetroWatch 12 starts with type 9 and applies the stock offsets.

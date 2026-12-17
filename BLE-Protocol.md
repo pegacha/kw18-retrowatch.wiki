@@ -211,7 +211,8 @@ Captured:
 
 What the watch does with them (8232 SDK `otaWrite`, disassembled 2026-12-14):
 - Without the start packet, the first data packet makes it give up and restart.
-- Data packets go to the bank that isn't running, each read back after writing. A repeated index is ignored; a gap, a bad CRC-16 or a failed read-back makes it erase what it wrote and restart with the old firmware.
+- Data packets go to the bank that isn't running, each read back after writing. **Any index at or below the last one written is ignored** (checked before the CRC-16); a gap, a bad CRC-16 or a failed read-back makes it erase what it wrote and restart with the old firmware. The start packet sets the last index back to −1.
+- **A dropped link doesn't end the update**: nothing resets the receiver's state on a disconnect, and its timeout check only runs while a link is up (from the slave main loop; it still measures from the start packet). So a send can **carry on after a reconnection**, without a new start packet, from a little before the last packet Android confirmed. The app does this since build 65 (`TelinkOta.resumeIndex`: 64 packets back; up to 5 times, while the window has 15 s left).
 - **The first data packet decides the CRC check.** Byte 6 = `0x5D` turns it on, but only together with byte 7 = `0x02`; byte 6 = `0x00` turns it off; anything else makes the watch drop the update at once. Learned the hard way on 2026-12-14 (see [[Log]]).
 - **The timeout doesn't always restart.** `bls_ota_procTimeout` erases and restarts only when no result handler is registered; with one, it just calls the handler (result 5). The KW18's stock firmware has one, and stays on its update screen after a stalled transfer. An end packet gets it out (below).
 - **How the vendor app sends an update** (AdorHealth 2.0.60, `BleService` + `FirmwareUpdateActivity`), which RetroWatch copies exactly since build-49:

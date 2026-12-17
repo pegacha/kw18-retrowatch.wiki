@@ -164,10 +164,11 @@ Setup and limits:
   - the image checks out like the watch would check it (KNLT, size field, CRC-32);
   - it's ours (dumper or RetroWatch), with an identity block;
   - it fits in 112 KB (the second bank ends where the stock graphics start);
-  - battery at least 20 %, the vendor app's own minimum (60 % before build-53).
+  - the battery: only a warning since build 63 (it was a gate: 20 %, 60 % before build-53).
 
   A dialog then asks to confirm "on its charger" and "I understand the risk". The app fills in the identity block (the watch's address, and its own `0C` reply with version 1) and fixes the CRC. It then sends the image, with nothing else going out meanwhile.
-- **RetroWatch running** (2026-12-16, never used on a watch): its state (on trial, kept, stuck), **Keep RetroWatch**, **Go back**, and, once kept, **Send an update**: the app asks RetroWatch to free and erase its other bank (`6D`, progress shown), then sends the image as usual. Flash backup and chip IDs as for the dumper.
+- **Lost links (build 65):** when a send stalls or the link drops, the app reconnects and carries on from 64 packets before the last confirmed one, without the start packet, up to 5 times and while the watch's time limit (100 s stock, 200 s ours) has 15 s left. Nothing else is sent to the watch on those reconnections. See [[BLE Protocol]].
+- **RetroWatch running** (2026-12-16; its update path used on the watch 2026-12-17): its state (on trial, kept, stuck), **Keep RetroWatch**, **Go back**, and, once kept, **Send an update**: the app asks RetroWatch to free and erase its other bank (`6D`, progress shown), then sends the image as usual. Flash backup and chip IDs as for the dumper.
 - **Dumper running** (device info version 1):
   - restore status, with a **Back to stock** restart once the restore is done;
   - **Read the flash**: 4 KB at a time, each checked against the dumper's CRC and retried up to 4 times. The copy is kept in the app's private storage with its SHA-256; **Save a copy** exports it;

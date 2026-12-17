@@ -2,6 +2,13 @@
 
 Back to [[KW18 Overview|Home]]. Newest first.
 
+## 2026-12-17 (late night): RetroWatch 16 ready, app builds 81–84
+- **RetroWatch 16** (in the catalog, not sent yet): sleeps between Bluetooth events as the stock firmware does (→ [[Hardware]]). Woken by the button, the touch key, the charger and the next accelerometer read (every 400 ms). It never sleeps on trial, for 2 minutes after every start, from the moment an update is asked for until the restart, in a rescue, or while the screen is lit, the motor runs or an input is changing. `test_power.c` checks every rule; the real-flash test passes with this image.
+- Also in 16: the weather icon's edges take the background colour; the 3 s display-table hold is gone. The info screen shows `SLEEP ON`/`SLEEP OFF`.
+- **To check once 16 is kept and restarted:** after 2 minutes the info screen says `SLEEP ON`; a short press while the screen is dark lights it (the button keeps its SWS function, so its wake-up is the one thing not proven); steps still count; notifications still arrive; the battery lasts longer. If the link misbehaves, a 10 s hold restarts it into 2 awake minutes to send an update in.
+- App: a real colour picker (saturation/brightness square, hue bar, hex) for the digits and the background (81); Settings as a list of pages with smaller sections, and developer tools on their own page (82); picking one colour no longer resets the other, and the preview follows the firmware's icon edges (84).
+- Stock firmware traced: the heart-rate chip at I²C `0x38` has ID `0x73` (still unnamed), PC1 is the accelerometer's INT1, PB3 goes with the display, PB5 is switched off for sleep, PB4 is a second ADC input → [[Hardware]].
+
 ## 2026-12-17 (night): RetroWatch 15 on the watch over SWS, and kept
 - The StickS3 wrote RetroWatch 15 over SWS. The watch started it on trial and the app kept it: the KW18 is out of RetroWatch 13's stuck rescue mode.
 - The first write try failed: the StickS3's USB serial port buffers 256 bytes, so a whole page as one line lost its tail. Writes now go in 64-byte pieces, and a stopped run can carry on from the backup it saved.

@@ -25,12 +25,13 @@ Even if a vendor file turned up, it would be the *latest* release for type 6172,
 ## Plan A: SWS pin (recommended)
 Telink chips have a single-wire debug interface (**SWS**) that can read and write the whole flash.
 1. Open the watch and find the pads: **SWS, GND, VCC 3.3 V** (RST helps).
-   On our board there's **no SWS pad**: SWS is chip **pin 1**, so solder a thin wire to it or to a via traced from it. VDD and ground have pads.
+   On our board SWS (chip **pin 1**, PC7) has a pad on the **back of the board, labelled `SWS`**. VDD and ground have pads too.
 2. Wire a programmer to SWS.
    - **Our own: an M5StickS3** running [swsdump](https://github.com/pegacha/kw18-retrowatch/tree/main/tools/swsdump) (written 2026-12-14, **not yet tested on the watch**). Two wires: StickS3 G1 (Hat header pin 7) → SWS (chip pin 1), and GND. A series resistor and the reset wire (G10 → pin 26) are optional. A ready-built image flashes from the browser (esptool-js) at 0x0. `tools/swsdump/swsdump.py COM5 dump.bin` reads all 512 KB. It only reads: no flash erase or write command exists in it.
    - **First try (2026-12-14): no reply.** Wiring checked (continuity to pin 1), watch fully working. But the SWS line sat at 0 V the whole time, even against the StickS3's pull-up: 0 changes in 3 s of listening, and 0 of 6,667 ID reads got any edge back. Earlier runs showed a few high spells, also without replies. Likely causes, untested:
      - the stock firmware turns PC7 into an ordinary pin driven low, so SWS only works for a moment after power-on;
      - something on the board holds that net low (the 0 Ω resistor suggests the pin has another job).
+   - **Cause found (2026-12-17):** the wire was on the wrong pad. The pad by the right-hand screw is ground. The real SWS pad is on the back of the board, labelled `SWS`, and the chip answers through it.
    - **Next time:** measure the SWS pad to GND with the StickS3 unplugged (3.3 V = normal SWS idle, 0 V = held low). Wire **RESETB (pin 26) to G10**, so the StickS3 resets the chip and halts it within microseconds, before the firmware can take the pin over. A logic analyzer on the pad during a watch reboot would show how long SWS stays alive.
    - If that doesn't work, the route **proven on the TLSR8232** is the [FitPro LT715 project](https://github.com/e-labInnovations/FitPro-LT715-TLSR8232)'s:
    - A **Blue Pill (STM32F103C8)** flashed with pvvx's USB2Swire firmware, and their `tlsr82-debugger-client.py` (`dump_flash`, `get_soc_id`, which should read 0x5316).

@@ -2,6 +2,11 @@
 
 Back to [[KW18 Overview|Home]]. Newest first.
 
+## 2026-12-17 (night): the real SWS pad
+- The pad we had wired as SWS (top edge, by the right-hand screw) is ground. That's why every SWS try saw a flat 0 V.
+- The real one is on the back of the board, labelled `SWS`. The StickS3 reaches the chip through it → [[Hardware]]
+- The KW18's original flash dump is now published in the repo (`firmware/stock/kw18-flash-20261216.bin`), by the owner's decision; `flash.ps1` downloads it.
+
 ## 2026-12-17 (evening): an SWS route to put RetroWatch 15 on
 - RetroWatch 13 can't change its flash over Bluetooth (see below), so the way out is SWS. `tools/swsdump` can now write as well as read:
   - The StickS3 firmware (version 4, then 5) adds `erase` (4 KB sector) and `write` (one page). The flash commands it sends are read, read ID, read status, write enable, sector erase and page program: never a status-register write or a chip erase.

@@ -30,8 +30,9 @@ Easy-to-reach pads labelled **5V**, **-5V**, **VDD**, **SDA**, **SCL**, plus one
 - 5V / -5V are most likely the charger input and its ground (the back contacts). Not measured yet. **Don't feed 5 V into VDD.**
 - VDD should be the 3.3 V rail (the chip runs on 1.8–3.6 V).
 - SDA / SCL: an I2C bus, most likely to the accelerometer.
-- SWS is **pin 1 (PC7)**. It has no labelled pad, but its trace runs through a **0 Ω resistor** with a good solder pad; continuity to pin 1 checked (2026-12-14).
-- Pad locations (photo, 2026-12-14): the **SWS pad** is at the top edge by the right-hand screw, next to the 0 Ω resistor and a flex cable (not shorted to it). **GND** is bottom left, labelled `GND` beside the battery leads. `5V+`, `5V-` and `VDD` are labelled in the middle of the board.
+- SWS is **pin 1 (PC7)**, the button. It has its own pad on the **back of the board, labelled `SWS`** (confirmed 2026-12-17: the StickS3 talks to the chip through it).
+- The pad at the top edge by the right-hand screw, next to the 0 Ω resistor, is **not SWS**: it reads shorted to ground whether or not the button is pressed (2026-12-17). The 2026-12-14 continuity check to pin 1 was wrong, and that pad is why the first SWS tries saw a flat 0 V.
+- Pad locations (photo, 2026-12-14): **GND** is bottom left, labelled `GND` beside the battery leads. `5V+`, `5V-` and `VDD` are labelled in the middle of the board.
 - Battery: 3.7 V Li-Po, label ending `401425`, dated 2022-11. Display flex printed `FPC_V1.3`, `2021.12.16`.
 - Pin 21 isn't SWS. Our chip has 32 pins, so pin 21 is **PB7**: GPIO, I2C master data, or the 32 kHz crystal input. Pin 20 (PB6) is its I2C clock partner.
 - The 32-pin chip has a real reset pin, **RESETB (pin 26)**.
@@ -114,9 +115,7 @@ Traced in the disassembly of 2806. Pin numbers in the code are the SDK's (`0x000
 - Percent from a table in raw counts: 100 % at 2250, then 10 % steps every 30 counts down to 1950. Readings are filtered as (old × 9 + new) / 10.
 
 ## TLSR8232 pins (datasheet DS-TLSR8232-E6, v0.8.5)
-![TLSR8232F512ET32 pinout, top view, with reset, SWS, ground and supplies marked](attachments/TLSR8232-QFN32-pinout.svg)
-
-Redrawn from the datasheet by `tools/draw_pinout.py`. The KW18 has this 32-pin package.
+The KW18 has the 32-pin package (TLSR8232F512ET32): see the datasheet's Figure 1-4 and Table 1-2. Pin 1 is SWS/PC7, pin 8 and the centre pad are ground, pin 26 is RESETB. `tools/draw_pinout.py` draws the pinout as an SVG.
 
 **Resetting a stuck watch:** RESETB (pin 26) restarts the chip when it's held low, so briefly connecting it to ground (pin 8, the centre pad or any ground pad) is a clean reset. Shorting VDD to GND also worked once (2026-12-14), but it puts the battery across the short and relies on its protection cutting off. Pin 26 is on the top side of the package, between ANT (25) and PC1 (27). It still has to be found on the KW28 board: a pad, via or trace reachable from the chip.
 
@@ -149,9 +148,9 @@ The [FitPro LT715 project](https://github.com/e-labInnovations/FitPro-LT715-TLSR
 ## To do when opening the watch
 - [x] Read the chip markings: TLSR8232; the board is marked KW28 (2026-12-14)
 - [ ] Photograph the PCB: chip package (24 or 32 pins), any external flash, battery spec
-- [x] Find the test pads: 5V, -5V, VDD, SDA, SCL, pin 21. No SWS pad
+- [x] Find the test pads: 5V, -5V, VDD, SDA, SCL, pin 21, and SWS on the back of the board
 - [x] Count the chip's pins: 32 (8 per side)
-- [ ] Find pin 1 (the dot) and a via or trace from it for SWS
+- [x] Find SWS: the pad labelled `SWS` on the back of the board (2026-12-17)
 - [ ] Measure 5V / -5V / VDD with a multimeter
 - [x] Display, button, touch key, vibration motor, accelerometer: found in the stock firmware (2026-12-16/17)
 - [ ] Read the markings on the sensor chip at I²C `0x38`

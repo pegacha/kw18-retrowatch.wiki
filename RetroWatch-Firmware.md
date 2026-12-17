@@ -32,7 +32,9 @@ Our own firmware for the KW18. It keeps the stock command protocol, so the [[And
 - No spare flash for staging (two banks of up to 0x1C000 bytes; the rest is stock data and graphics), so an update goes into **the other bank and replaces the previous firmware**.
 - Only a kept RetroWatch takes updates. The app sends `6D`: RetroWatch forgets the saved copy, zeroes the other bank's flag, erases it one sector every 150 ms (Bluetooth stays up; about 5 s), then opens the Telink update. The image itself goes over exactly as for the stock firmware.
 - The new image starts on trial; a restart goes back to the RetroWatch that sent it.
-- **Update screen (16):** from the first `6D` or update packet the watch shows only `UPDATING` with `PREPARING n%` / `RECEIVING n%` and a bar, `WAITING FOR THE PHONE` after 3 s without packets, then `DONE, RESTARTING` or `FAILED: <reason>`, held 2 s in the SDK's result callback before its restart. Everything else waits; the 10 s hold still restarts.
+- **Writes from RAM only (17):** every flash write is copied into a RAM buffer first. Writing constants straight from flash zeroed 15's kept mark and backup record on the KW18 (→ [[Log]], 2026-12-17 evening).
+- **Rescue into a blank bank:** a stuck RetroWatch with unknown banks takes an update into the other bank with no erase; the app sends one only when the watch's CRCs show that bank erased.
+- **Update screen (17; built as 16, never sent):** from the first `6D` or update packet the watch shows only `UPDATING` with `PREPARING n%` / `RECEIVING n%` and a bar, `WAITING FOR THE PHONE` after 3 s without packets, then `DONE, RESTARTING` or `FAILED: <reason>`, held 2 s in the SDK's result callback before its restart. Everything else waits; the 10 s hold still restarts.
 - Stock comes back by sending `kw18-stock-2806-update.bin` the same way.
 
 ## Safety

@@ -32,11 +32,13 @@ Our own firmware for the KW18. It keeps the stock command protocol, so the [[And
 - No spare flash for staging (two banks of up to 0x1C000 bytes; the rest is stock data and graphics), so an update goes into **the other bank and replaces the previous firmware**.
 - Only a kept RetroWatch takes updates. The app sends `6D`: RetroWatch forgets the saved copy, zeroes the other bank's flag, erases it one sector every 150 ms (Bluetooth stays up; about 5 s), then opens the Telink update. The image itself goes over exactly as for the stock firmware.
 - The new image starts on trial; a restart goes back to the RetroWatch that sent it.
+- **Update screen (16):** from the first `6D` or update packet the watch shows only `UPDATING` with `PREPARING n%` / `RECEIVING n%` and a bar, `WAITING FOR THE PHONE` after 3 s without packets, then `DONE, RESTARTING` or `FAILED: <reason>`, held 2 s in the SDK's result callback before its restart. Everything else waits; the 10 s hold still restarts.
 - Stock comes back by sending `kw18-stock-2806-update.bin` the same way.
 
 ## Safety
 - One rule for every step: before a write that could leave an image half-finished, another complete image is what the ROM would start.
 - Keep rewrites its own first sector. That's safe because the CPU runs that range from RAM (register 0x60C, the RAM code covers 0x1C00 bytes); `check_image.py` checks it.
 - Two RetroWatch versions share a signature, so the restore asks the boot register first.
-- `test_update_path.c`: install → keep → go back → update into bank 0 → keep → go back → update into bank B → keep → stock back. Power cut at every flash operation, plus every operation of the next start-up, in each phase. All pass; a deliberately wrong keep order fails.
+- `test_update_path.c`: install → keep → go back → update into bank 0 → keep → go back → update into bank B → keep → stock back. Power cut at every flash operation, plus every operation of the next start-up, in each phase. All pass; a deliberately wrong keep order fails. Also run with 16's layout (backup area 0x10000 into the image).
+- On the KW18's real flash: `make test-kw18` (the SWS install, then a next version) and `make test-kw18-next` (15 as installed sending the catalog's RetroWatch). The second caught 16 mistaking its own saved copy for a second previous image; the search now skips banks inside an image.
 - Remaining risks: never run on hardware (the sensors, the motor and the display offset are untested too); a half-finished erase reading back as `0x4B`; a kept image whose start-up code or Bluetooth and button all break (no SWS route).

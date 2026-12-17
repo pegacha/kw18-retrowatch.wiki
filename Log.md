@@ -2,6 +2,11 @@
 
 Back to [[KW18 Overview|Home]]. Newest first.
 
+## 2026-12-17 (later): RetroWatch 16 gets an update screen, and a start-up bug caught before sending
+- **Update screen.** From the first `6D` (or the first update packet), the watch shows only the update screen: `PREPARING n%`, then `RECEIVING n%` with a bar, `WAITING FOR THE PHONE` after 3 s without a packet, and `DONE, RESTARTING` or `FAILED: …` with the reason. The SDK restarts right after its result callback, so the result is drawn there and held 2 s. The face, presses, notifications and find-watch wait; the 10 s hold still restarts into the running RetroWatch.
+- **Bug found by the new test, before the watch saw it.** 16 grew past 64 KB, so its backup area sits 0x10000 into the image. Run from bank 0 after the update from 15, it took the saved copy of 15's first sector there for a second "previous image" and would have stopped in rescue mode (error 6), the same trap as RetroWatch 13. `make test-kw18-next` now sends the catalog's RetroWatch from 15 as it was installed, on the KW18's real flash; it failed, the search was fixed to skip banks inside an image, and it passes (13,422 start-ups with every power cut). `make test` also runs the update path with 16's layout.
+- 16 is still only in the catalog: nothing sent.
+
 ## 2026-12-17 (late night): RetroWatch 16 ready, app builds 81–84
 - **RetroWatch 16** (in the catalog, not sent yet): sleeps between Bluetooth events as the stock firmware does (→ [[Hardware]]). Woken by the button, the touch key, the charger and the next accelerometer read (every 400 ms). It never sleeps on trial, for 2 minutes after every start, from the moment an update is asked for until the restart, in a rescue, or while the screen is lit, the motor runs or an input is changing. `test_power.c` checks every rule; the real-flash test passes with this image.
 - Also in 16: the weather icon's edges take the background colour; the 3 s display-table hold is gone. The info screen shows `SLEEP ON`/`SLEEP OFF`.

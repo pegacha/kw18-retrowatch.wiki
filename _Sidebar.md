@@ -7,6 +7,8 @@
 - [[Firmware Backup]]
 - [[Hardware]]
 - [[Log]]
+- [[RetroWatch Firmware]]
 - [[Roadmap]]
+- [[Stock Watch Faces]]
 - [[Tools and Setup]]
 - [[Vendor App (AdorHealth)]]

@@ -131,6 +131,8 @@ The **Settings** tab:
 - **Health:** drink-water reminders (up to 8 times a day), breathing reminders (up to 5), high heart rate alert (90–180 bpm), and measuring heart rate / blood pressure / SpO₂ every half hour (on by default, as in the vendor app).
 - **You:** sex, age, height, weight (for distance and calories) and the daily step goal.
 
+- **Watch face** (only while the watch runs [[RetroWatch Firmware]]): a preview of the face, preset colours and a hue slider for its main colour (the stock cyan by default). Sent as opcode `70` with the other settings. The preview is drawn from the face file in the app's assets (`assets/faces/digital.rwf`, the same file the firmware has built in) by `FaceFile` in the protocol module, so it matches the watch pixel for pixel.
+
 The settings are saved on the phone and sent when saved and again after every connection, like the vendor app did. **Nothing is sent until they have been saved once**, so installing the app doesn't overwrite what was set on the watch. The watch doesn't acknowledge these commands, so the only check is looking at the watch.
 
 ## Sleep as Android
@@ -155,17 +157,18 @@ Setup and limits:
 - Publishing needs the GitHub CLI logged in on the PC (`gh auth login`, done 2026-12-13).
 
 ## Firmware screen
-**Settings → Watch firmware**, for the [[Dumper Firmware]]. Built 2026-12-14, never used on a watch.
+**Settings → Watch firmware**, for the [[Dumper Firmware]] and [[RetroWatch Firmware]]. Built 2026-12-14; the dumper part used on the watch 2026-12-16. What runs comes from the device-info version (stock 2806, dumper 1, RetroWatch below 100).
 
 - **Stock firmware running:** choose a packed dumper image (`pack.py` output) from the phone's files. Before **Send to the watch** is enabled, the screen ticks off every check:
   - connected, and the stock device info read;
   - the image checks out like the watch would check it (KNLT, size field, CRC-32);
-  - it's our dumper, with an identity block;
-  - it fits in 124 KB;
+  - it's ours (dumper or RetroWatch), with an identity block;
+  - it fits in 112 KB (the second bank ends where the stock graphics start);
   - battery at least 20 %, the vendor app's own minimum (60 % before build-53).
 
   A dialog then asks to confirm "on its charger" and "I understand the risk". The app fills in the identity block (the watch's address, and its own `0C` reply with version 1) and fixes the CRC. It then sends the image, with nothing else going out meanwhile.
-- **Dumper running** (device info version < 100):
+- **RetroWatch running** (2026-12-16, never used on a watch): its state (on trial, kept, stuck), **Keep RetroWatch**, **Go back**, and, once kept, **Send an update**: the app asks RetroWatch to free and erase its other bank (`6D`, progress shown), then sends the image as usual. Flash backup and chip IDs as for the dumper.
+- **Dumper running** (device info version 1):
   - restore status, with a **Back to stock** restart once the restore is done;
   - **Read the flash**: 4 KB at a time, each checked against the dumper's CRC and retried up to 4 times. The copy is kept in the app's private storage with its SHA-256; **Save a copy** exports it;
   - chip and flash IDs;
@@ -217,4 +220,5 @@ The SDK lives at `%USERPROFILE%\Android\Sdk`. `android/local.properties` (not in
 - [ ] Notification app switches: built, not yet tried
 - [ ] Build-29, built, not yet tried: battery log (battery.db, every change + every 15 min while connected, 90 days), Watch tab → Battery: runs-out time, %/day, full-charge life (least-squares fit of the current discharge, or total drop / total time of earlier ones), day/week/month chart with dashed forecast and shaded charging, last 7 days used/charged. Unit tests in app/src/test (BatteryAnalysisTest)
 - [ ] Firmware screen (Settings → Watch firmware, build-44): built and unit-tested, never used on a watch. See [[#Firmware screen]]
+- [ ] Watch face colour (RetroWatch only, 2026-12-17): built, protocol tests check the preview against the firmware's frames; not yet installed on the phone
 - [ ] Build-28, built, not yet tried: incoming calls on the watch (ringing-call notifications, which were dropped as "ongoing" before), reject key `1F` hangs up (needs ANSWER_PHONE_CALLS, Android 9+), Do Not Disturb respected (Ranking.matchesInterruptionFilter), low watch battery alert at 15% (re-arms at 30% or charging), CSV export of all slots (Phone tab → Your data)

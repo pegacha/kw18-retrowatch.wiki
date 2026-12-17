@@ -2,6 +2,35 @@
 
 Back to [[KW18 Overview|Home]]. Newest first.
 
+## 2026-12-17: RetroWatch 11, a real watch face, and the rest of the hardware
+- **Watch face**: RetroWatch's clock screen is now the stock face 2 (the cyan digital one), rebuilt from the stock graphics as a face file in our own format (`firmware/faces/`, `.rwf`). Made so later faces can be sent from the phone; the watch holds one. Every element is live, and the off-watch test draws it pixel for pixel like frames built from the stock firmware's rules → [[RetroWatch Firmware]].
+- **Its colour is set from the app** (Settings → Watch face, RetroWatch only): new opcode `70` → [[BLE Protocol]].
+- **Peripherals found in the stock firmware** → [[Hardware]]:
+  - accelerometer **SC7A20** at I²C `0x18` on PB6/PB7 (the SDA/SCL pads), with its exact set-up; I²C and the display's SPI share the hardware;
+  - a second I²C chip at `0x38`, most likely the heart-rate sensor, not identified;
+  - **vibration motor on PA5**, and the stock firmware's buzz patterns;
+  - **battery on PB1** through the ADC, with the stock percent table;
+  - PA0 is most likely the display's reset; PB3/PB5, PB4 and PC1 are still unknown.
+- The screen is **160 × 80**, not 160 × 128: the stock firmware never draws past row 80, and the listings give an 80 × 160 panel.
+- RetroWatch 11 uses all of it: steps from its own step counter (tested on synthetic walks, arm swings and taps), battery %, weather and temperature from the phone, vibration for notifications, calls and "find my watch". Packed: 75,204 bytes. Never run on the watch.
+- The display's reset line (PA0) is now driven high at start, as the stock firmware does. RetroWatch 10 left it floating, which alone could have kept the screen dark.
+
+## 2026-12-16 (night): RetroWatch built, with its own update path
+- **The app has a firmware switch**: the device-info version says stock (2806), dumper (1) or RetroWatch (below 100). Stock support stays as it was; RetroWatch-only parts show only while it runs.
+- **RetroWatch's own update path** → [[RetroWatch Firmware]]. A new image runs on trial; *Keep* makes it boot for good, *Go back* (or the button held 10 s) brings the previous firmware back. A kept RetroWatch takes updates into the other bank. That replaces the previous firmware: there's no spare flash to stage an image.
+- Found while writing the tests: two RetroWatch versions carry the same signature, so with one in each bank the restore couldn't have told which bank it ran from. It now asks the boot register first.
+- New power-cut test for the whole history (install, keep, go back, updates both ways, stock back): every single and double cut passes. RetroWatch: 66,928 bytes, `make check` OK.
+- The app's send checks now stop images over 112 KB (0x1C000) everywhere, since the second bank ends where the stock graphics start.
+- App installed on the phone over adb. `kw18-retrowatch-10.bin` (SHA-256 `b360870d…e567f8`) is in the phone's Downloads. Nothing sent to the watch.
+- **Images hosted in the repo** (`firmware/images/`, pushed): RetroWatch 10, dumper 1, and the stock update image, listed in `catalog.txt` with size and SHA-256. The firmware screen downloads them from GitHub (*From the project on GitHub* → Use); a download must match the catalog and check out like a picked file.
+- **Stock watch faces decoded** ([[Stock Watch Faces]]): three faces (settings +0x50), RGB332 and 1-bit graphics, every element's data source. Rendered off the watch with random values. Found a vendor bug: on faces 0 and 2 the rain and snow icons are swapped.
+
+## 2026-12-16 (late): display found, shared code, a flashable stock firmware
+- Started on our own firmware. Disassembled the stock firmware 2806 with the TC32 toolchain: the **display is a 128 × 160 colour TFT on SPI** (PC3 data out, PC5 clock, PA1 chip select, PC6 command/data, PA2 backlight), used in landscape, with three init tables for different panel makes → [[Hardware]].
+- The code every image of ours needs moved to `firmware/common`: the restore, the update gate, the maintenance commands (status, read, CRC, restart, chip IDs), the identity block and calibration, `pack.py` and `check_image.py`. Each image now names its own signature (`image_signature.h`). The dumper builds from it and passes `make check` and the power-cut test (11,049 runs).
+- Began a RetroWatch base firmware (`firmware/retrowatch`: display, clock, button/touch/charger, stock command channel so the app works unchanged). **Paused, not built**: the user wants a flashable stock firmware first.
+- **Stock firmware packed for the update path**: `firmware/stock/kw18-stock-2806-update.bin`, 113,140 bytes, SHA-256 `96a9a5c8…6d11f1`. The app's checks and both update-code models accept it and end with the stock image in flash. Never sent. The three ways back to stock, and the missing SWS write, are in [[Dumper Firmware]].
+
 ## 2026-12-16: the watch's flaky link
 - Watched the phone's Android log over adb, with no update running. **Most connections to the watch die on the watch's side**:
   - many never get going (Android status 62: the watch never answered after the connect request);

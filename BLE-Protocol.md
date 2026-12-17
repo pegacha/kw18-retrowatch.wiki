@@ -27,7 +27,7 @@ Complete list: every opcode `CommandManager` writes (audited 2026-12-12). "BE16"
 | Op        | Name                          | Layout                                                                                                                                                                                                                 |
 | --------- | ----------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `01`      | time sync ✅                   | `[01, t0..t3, sum(t0..t3)&FF]`. `t` = **local** epoch seconds, little-endian. The watch echoes it back                                                                                                                 |
-| `02`      | user info                     | b1 age (+128 if female), b2 height cm (≥ 60), b3 weight kg (≥ 20), b4 metric=0, b13–15 step goal (BE), b16 °C=0, b17 always 1                                                                                          |
+| `02`      | user info                     | b1 age (+128 if female), b2 height cm (≥ 60), b3 weight kg (≥ 20), b4 metric=0, b13–15 step goal (BE), b16 °C=0 / °F=1, b17 always 1                                                                                          |
 | `03`      | current activity data ✅       | `[03]`                                                                                                                                                                                                                 |
 | `04`      | find band (vibrate) ✅         | `[04, on]`                                                                                                                                                                                                             |
 | `05`      | disconnect alert              | `[05, on]`                                                                                                                                                                                                             |
@@ -244,3 +244,17 @@ Only our [[Dumper Firmware]] answers these. What the stock firmware does with th
 - State: `2` restored (stock boots next time), `3` stuck. Error codes are in `firmware/dumper/restore.h`.
 - Pin ids 0–23 = PA0–PA7, PB0–PB7, PC0–PC7. PC7 (SWS) is refused.
 - Protocol version `1`. Unknown opcodes `60`–`7F` get a failure reply.
+
+## RetroWatch commands
+Only [[RetroWatch Firmware]] answers these; the app sends them only while the device-info version says RetroWatch runs. Same channel and failure rule as the dumper's. RetroWatch also answers the maintenance commands `60`–`63` and `69` above.
+
+| Op | Command | Reply |
+|---|---|---|
+| `6B` | keep RetroWatch | `6B error` (0 = kept) |
+| `6C` | go back to the previous firmware | `6C error`, then a restart 0.3 s later |
+| `6D` | prepare an update | `6D error gate erased total`: gate 0 closed, 1 open, 2 erasing, 3 failed. Repeat until open |
+| `70 n (slot r g b) × n` | set up to 4 colours of the watch face. Slot 0 is the background, 1 the main colour (the stock face 2's cyan, `00 FF F7`) | `70 n`; `F0 1` bad packet, `F0 2` the face has no such slot (nothing changes) |
+
+The colours are kept in RAM only; the app sends `70` again after every connection. The face format itself is in `firmware/faces/README.md`.
+
+Stock commands RetroWatch also takes: `01`, `02` (only b16, °C or °F), `03` (time and today's steps; the rest 0), `04`, `0C`, `0F` (no days), `12`, `15`, `1D` "now" (temperature and icon, for the face), `24` (empty). It pushes `0B percent charging` when the phone connects and whenever either changes, as the stock firmware does.

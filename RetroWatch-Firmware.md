@@ -1,0 +1,42 @@
+# RetroWatch firmware
+
+Back to [[KW18 Overview|Home]] · Code: `firmware/retrowatch/` (README there has the details) · Shares `firmware/common/` with the [[Dumper Firmware]]
+
+Our own firmware for the KW18. It keeps the stock command protocol, so the [[Android App]] works with it as with the stock firmware.
+
+**Status (2026-12-17): version 11 built; `make check`, the power-cut tests, the face test and the step-counter test pass. Never run on the watch.** Image: 75,204 bytes packed. In the repo's `firmware/images/` (not pushed yet), where the app downloads it from. The user sends it.
+
+## What it does (version 11)
+- **The watch face**: the stock face 2 (the cyan one, see [[Stock Watch Faces]]), rebuilt as a face file in our own format, with every element live: time with a blinking colon, seconds, date, today's steps, weather icon and temperature (°C or °F, as the app is set), Bluetooth, battery level. **The cyan is set from the app** (opcode `70`, [[BLE Protocol]]).
+- Notifications as pages, with a buzz (six for a call). "Find my watch" shows a screen and buzzes until any input.
+- Steps: its own step counter on the accelerometer's samples, from midnight (needs the clock set). Battery percent as the stock firmware measures it. Both in RAM only, like the weather and the face colour.
+- The info screen (button twice): battery % and mV, steps and the sensor's state, uptime.
+- Display, clock, button, touch key, charger input, as in version 10.
+- Pins and chips used: [[Hardware]].
+
+## Watch faces
+- One face at a time. The format (`.rwf`, `firmware/faces/README.md`) is a small file: a palette, pictures (1-bit masks drawn in a palette colour, or RGB332), and a list of elements, each tied to a value (hour, minute, second, month, day, steps, battery, Bluetooth, charging, weather, temperature). It's made to be sent from the phone later; version 11 has only the built-in face.
+- `firmware/faces/make_digital.py` builds the built-in face from the stock firmware's own graphics and checks it against frames drawn by the stock firmware's rules. The app shows the same file as its preview, drawn by the same rules (`FaceFile` in the protocol module).
+- Up to 8 colours; the app sets the main one (slot 1).
+
+## The app's firmware switch
+- The device-info reply's version says what runs: **2806 = stock**, 1 = dumper, anything else below 100 = RetroWatch (`WatchFirmware` in the protocol module).
+- The app keeps full stock support. RetroWatch-only features are offered only while RetroWatch runs. The Watch tab's firmware row shows e.g. "RetroWatch 10" or "stock firmware 2806".
+
+## Trial, keep, go back
+- Installed from stock through the stock update, it starts **on trial**: like the dumper, it first makes the previous firmware bootable again, so any restart goes back.
+- **Keep** (app, opcode `6B`): it becomes the firmware that starts. The previous one stays in its bank, with its first sector saved.
+- **Go back** (app `6C`, or the button held 10 s): the previous firmware is put back and the watch restarts into it.
+
+## Its own update path
+- No spare flash for staging (two banks of up to 0x1C000 bytes; the rest is stock data and graphics), so an update goes into **the other bank and replaces the previous firmware**.
+- Only a kept RetroWatch takes updates. The app sends `6D`: RetroWatch forgets the saved copy, zeroes the other bank's flag, erases it one sector every 150 ms (Bluetooth stays up; about 5 s), then opens the Telink update. The image itself goes over exactly as for the stock firmware.
+- The new image starts on trial; a restart goes back to the RetroWatch that sent it.
+- Stock comes back by sending `kw18-stock-2806-update.bin` the same way.
+
+## Safety
+- One rule for every step: before a write that could leave an image half-finished, another complete image is what the ROM would start.
+- Keep rewrites its own first sector. That's safe because the CPU runs that range from RAM (register 0x60C, the RAM code covers 0x1C00 bytes); `check_image.py` checks it.
+- Two RetroWatch versions share a signature, so the restore asks the boot register first.
+- `test_update_path.c`: install → keep → go back → update into bank 0 → keep → go back → update into bank B → keep → stock back. Power cut at every flash operation, plus every operation of the next start-up, in each phase. All pass; a deliberately wrong keep order fails.
+- Remaining risks: never run on hardware (the sensors, the motor and the display offset are untested too); a half-finished erase reading back as `0x4B`; a kept image whose start-up code or Bluetooth and button all break (no SWS route).

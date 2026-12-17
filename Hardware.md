@@ -69,7 +69,8 @@ Read from the disassembled stock firmware 2806 (`tc32-elf-objdump -D -b binary -
 
 - **Several panel makes are supported.** At start the firmware reads the panel's ID (command `04`) and picks one of three init tables at flash `0x19308`, `0x19418` and `0x194F0`, plus a column-offset table at `0x19574`. IDs it knows include `7C 89 F0`, `E3 85 8D`, `00 91 xx` and `00 93 07`. Two of the tables start with `FF A5` and one with `FE EF`, which looks like GalaxyCore controllers. Which panel this watch has is still to be read.
 - Write routine: `0x11520` (`dc`, `byte`); transfer setup `0x116b4`; SPI setup `0x1149c`; backlight `0x5afc`.
-- The column-offset table at `0x19574` (`0 1 1 0 1 1 1 1 0`, one per panel make) isn't applied by RetroWatch yet. If the picture sits one column off on the watch, that's why.
+- **Our KW18's panel is the stock firmware's type 9** (seen on the watch, 2026-12-17): with the default table the picture came out upside down, with inverted, red/blue-swapped colours, which is exactly what type 9's table changes (`36` = `A8`: rotated the other way and BGR; no `21` colour inversion).
+- **Each panel type has its own offset** for where the visible 160 × 80 starts in the controller's memory, used by the window routine `0x5F1C`: columns from the table at `0x19574` and rows from `0x19404`, both indexed by type − 1. Columns `0 1 1 0 1 1 1 1 0`, rows `24 26 26 24 26 26 26 26 24`; type 9 → column 0, row 24.
 
 ## Peripherals (from the stock firmware, 2026-12-17)
 Traced in the disassembly of 2806. Pin numbers in the code are the SDK's (`0x000`/`0x100`/`0x200` + bit for ports A/B/C), often built as a byte shifted left, e.g. `0x90 << 2` = PC6. Stock GPIO helpers: `0x10d64` function select, `0x10da0` input enable, `0x116b4` write, `0x11724` output enable, `0x10e60` drive strength, `0x10f20` pull, `0x10fd4` interrupt.

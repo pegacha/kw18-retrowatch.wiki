@@ -220,7 +220,7 @@ What the watch does with them (8232 SDK `otaWrite`, disassembled 2026-12-14):
   3. `02 FF idx ~idx` naming the last index; after its confirmation, `02 FF`.
   - No connection-priority or MTU request, no reads, and no other commands while it runs. It gives up at the first refused or failed write.
 - **Any end packet restarts the watch at once**, pass or fail. It passes only if the last index equals the size field / 16 and, when byte 6 of the image is `0x5D`, the CRC-32 matches. Only then is the boot flag set. The vendor app sends a second, 2-byte `02 FF` afterwards; it never arrives.
-- The whole transfer has a fixed time from the start packet: 30 s in the SDK (`blt_ota_timeout_us`), unless the firmware sets its own. What running out does depends on the result handler (above): on the KW18 the watch stays on its update screen with the old firmware.
+- The whole transfer has a fixed time from the start packet: 30 s in the SDK (`blt_ota_timeout_us`), unless the firmware sets its own. **The KW18's stock firmware sets 100 s** (`bls_ota_setTimeout` at `0x170D8`, called with 100,000,000 µs from `0x1D5E` and `0xC4F2`; checked by `0x174A0`). So an image must go over in under 97 s after the 3 s pause: RetroWatch 11 (4,701 packets) needs at least about 48 packets/s. The dumper went at about 68/s. What running out does depends on the result handler (above): on the KW18 the watch stays on its update screen with the old firmware.
 - Packets go write-without-response, the next one after Android reports the last written (as the vendor app does).
 
 > [!warning] Do not run OTA until the stock firmware is backed up: [[Firmware Backup]]
@@ -257,4 +257,4 @@ Only [[RetroWatch Firmware]] answers these; the app sends them only while the de
 
 The colours are kept in RAM only; the app sends `70` again after every connection. The face format itself is in `firmware/faces/README.md`.
 
-Stock commands RetroWatch also takes: `01`, `02` (only b16, °C or °F), `03` (time and today's steps; the rest 0), `04`, `0C`, `0F` (no days), `12`, `15`, `1D` "now" (temperature and icon, for the face), `24` (empty). It pushes `0B percent charging` when the phone connects and whenever either changes, as the stock firmware does.
+Stock commands RetroWatch also takes: `01`, `02` (only b16, °C or °F), `03` (time and today's steps; the rest 0), `04`, `0C`, `0F` (no days), `12`, `15`, `1D` "now" (temperature and icon, for the face), `24` (empty). It pushes `0B percent charging` once the phone has subscribed to `0x33F4` after connecting, and whenever either changes, as the stock firmware does; it also has the standard battery service (`0x180F` / `0x2A19`, read only) since version 13. Version 11 pushed `0B` before the phone listened and had no battery service, so the app never knew its battery.

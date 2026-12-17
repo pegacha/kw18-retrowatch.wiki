@@ -2,6 +2,18 @@
 
 Back to [[KW18 Overview|Home]]. Newest first.
 
+## 2026-12-17 (late morning): RetroWatch runs on the watch
+- With app build 61, *End a stuck update* got the watch off its update screen, and **the next send of RetroWatch 11 went through**. RetroWatch 11 started (on trial) and showed its face: **the first time our own firmware has run on the KW18.**
+- The face was upside down, with inverted, red/blue-swapped colours, and shifted so its top 24 rows were off the glass. The panel is the stock firmware's **type 9**, and every type has its own row/column offset → [[Hardware]]. RetroWatch 12 starts with type 9 and applies the stock offsets.
+- The user found linking the app with RetroWatch harder than with stock; maybe nothing. To watch.
+- **RetroWatch 11 never reported its battery**, so the app's updater refused (it wanted 20 %). Two causes: no standard battery service, and its `0B` push went out before the phone subscribed. RetroWatch 13 fixes both.
+- The user: battery should not be a gatekeeper. The app's firmware checks now show the battery as a warning only (build 63).
+
+## 2026-12-17 (later): first RetroWatch send
+- App build-60 released, commit pushed, wiki synced.
+- **First send of RetroWatch 11 from stock: stopped at packet 1653 of 4701, Android status 8** (the link timed out: the watch went silent). Same flaky link as before; the dumper went in on the sixth try. The stock firmware is still in place; if the watch sits on its arrow screen, **Firmware → End a stuck update** restarts it.
+- Found the stock firmware's update window: **100 s from the start packet** → [[BLE Protocol]]. At the dumper's pace RetroWatch 11 needs about 72 s, so it fits, but a slow link wouldn't.
+
 ## 2026-12-17: RetroWatch 11, a real watch face, and the rest of the hardware
 - **Watch face**: RetroWatch's clock screen is now the stock face 2 (the cyan digital one), rebuilt from the stock graphics as a face file in our own format (`firmware/faces/`, `.rwf`). Made so later faces can be sent from the phone; the watch holds one. Every element is live, and the off-watch test draws it pixel for pixel like frames built from the stock firmware's rules → [[RetroWatch Firmware]].
 - **Its colour is set from the app** (Settings → Watch face, RetroWatch only): new opcode `70` → [[BLE Protocol]].

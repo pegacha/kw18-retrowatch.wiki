@@ -2,6 +2,33 @@
 
 Back to [[KW18 Overview|Home]]. Newest first.
 
+## 2026-12-17 (evening): an SWS route to put RetroWatch 15 on
+- RetroWatch 13 can't change its flash over Bluetooth (see below), so the way out is SWS. `tools/swsdump` can now write as well as read:
+  - The StickS3 firmware (version 4) adds `erase` (4 KB sector) and `write` (one page). The flash commands it sends are read, read ID, read status, write enable, sector erase and page program: never a status-register write or a chip erase.
+  - `swsflash.py` writes the flash the watch would have if the stock firmware had just installed RetroWatch 15: the original dump (SHA-256 checked), 15 in 0x20000 with its flag, and the stock marker zeroed.
+  - It saves the flash first, asks once, writes only differing sectors (each read back), then reads all 512 KB back.
+- Its write order keeps a complete image bootable after every erase and program:
+  1. 15's body, with its flag blank;
+  2. the flag set (the ROM still picks bank 0 = 13);
+  3. bank 0's marker zeroed (now 15 starts);
+  4. stock into bank 0, the first sector last;
+  5. the rest.
+- `test_swsflash.py` (simulated StickS3) cuts the run at each of its 786 writes, runs it again and checks that it finishes. Read glitches get outvoted. The test fails on a plain address-order write.
+- `make test-kw18` (firmware/common) runs the real `restore.c` on that exact flash, built from the KW18's own dump. It passes every single and double power cut for:
+  - 15 on trial;
+  - keep;
+  - an update into bank 0;
+  - keeping that update, which runs the start-up search over the KW18's data;
+  - going back;
+  - stock sent back.
+
+  With the old wrapping size check, the same test fails at "takes the next one into bank 0" with error 6. That's the RetroWatch 13 bug.
+- One command on any Windows PC with Python: `irm https://raw.githubusercontent.com/pegacha/kw18-retrowatch/main/tools/swsdump/flash.ps1 | iex`.
+  - It fetches the newest tools; a saved copy updates itself.
+  - It finds the original dump by its hash and flashes the StickS3 only if needed.
+  - If the connection fails, it probes the SWS line.
+- RetroWatch 13 never sleeps and only reads PC7, so SWS should answer better than it did on stock (0 V on 2026-12-14). Not yet run on the watch.
+
 ## 2026-12-17 (afternoon): RetroWatch stops answering about 40 packets into a send
 - Sending RetroWatch 14 to RetroWatch 13 (build 65): every try, first and resumed, went quiet after about 40 packets ("no confirmation from Android" 5 s later). The link ran at RetroWatch's own 60 ms, latency 0; unpaced, Android packs about 5 packets into each connection event, and RetroWatch's receive buffer holds 8 (`MYFIFO_INIT(blt_rxfifo, 64, 8)`). Most likely it overflows whenever the main loop misses an event. The stock firmware runs its updates at 15–22.5 ms, about one packet per event.
 - The resumes couldn't have worked either way: if the watch restarted, its update was gone.

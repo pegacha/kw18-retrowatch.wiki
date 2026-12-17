@@ -2,6 +2,12 @@
 
 Back to [[KW18 Overview|Home]]. Newest first.
 
+## 2026-12-17 (night): RetroWatch 15 on the watch over SWS, and kept
+- The StickS3 wrote RetroWatch 15 over SWS. The watch started it on trial and the app kept it: the KW18 is out of RetroWatch 13's stuck rescue mode.
+- The first write try failed: the StickS3's USB serial port buffers 256 bytes, so a whole page as one line lost its tail. Writes now go in 64-byte pieces, and a stopped run can carry on from the backup it saved.
+- **SWS is an emergency recovery only, never part of a plan.** Every firmware change has to be safe over Bluetooth on its own, with a proven way back.
+- Still to check on 15: colours, battery reporting, and holds acting while the button is held.
+
 ## 2026-12-17 (night): the real SWS pad
 - The pad we had wired as SWS (top edge, by the right-hand screw) is ground. That's why every SWS try saw a flat 0 V.
 - The real one is on the back of the board, labelled `SWS`. The StickS3 reaches the chip through it → [[Hardware]]

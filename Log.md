@@ -2,6 +2,12 @@
 
 Back to [[KW18 Overview|Home]]. Newest first.
 
+## 2026-12-17 (afternoon): RetroWatch stops answering about 40 packets into a send
+- Sending RetroWatch 14 to the kept RetroWatch 11 (build 65): every try, first and resumed, went quiet after about 40 packets ("no confirmation from Android" 5 s later). The link ran at RetroWatch's own 60 ms, latency 0; unpaced, Android packs about 5 packets into each connection event, and RetroWatch's receive buffer holds 8 (`MYFIFO_INIT(blt_rxfifo, 64, 8)`). Most likely it overflows whenever the main loop misses an event. The stock firmware runs its updates at 15–22.5 ms, about one packet per event.
+- The resumes couldn't have worked either way: if the watch restarted, its update was gone.
+- App build 66: 15 ms between update packets for our firmware (at most 4 per event; about 75 s for an image, inside RetroWatch's 200 s), the vendor pace stays for the stock firmware; and before carrying on, it checks the watch still takes the update (our status `60`; for the stock firmware, its update-screen link setting) and stops with "the watch restarted" otherwise.
+- Still to do in the firmware: ask for a short interval during an update, as the stock firmware does.
+
 ## 2026-12-17 (afternoon): the display keeps settings across restarts
 - Photos of RetroWatch 13: with type 9's table the face fits and is upright, but white on the background and blue digits; after a 3 s hold (type 4's table) it was upside down, white background, **red** digits. Neither table switches colour inversion on, yet both pictures are inverted: **restarting the chip doesn't reset the panel**, and RetroWatch 11's first table (with `21`, inversion on) left it on. Red is inverted cyan; blue is inverted cyan with red and blue swapped.
 - RetroWatch 14 sends the display's software reset (`01`) before every set-up, so each table starts from the state after power-on, as the stock tables expect. Which type is right can then be told with the 3 s hold.

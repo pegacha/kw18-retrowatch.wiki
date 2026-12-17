@@ -167,7 +167,8 @@ Setup and limits:
   - the battery: only a warning since build 63 (it was a gate: 20 %, 60 % before build-53).
 
   A dialog then asks to confirm "on its charger" and "I understand the risk". The app fills in the identity block (the watch's address, and its own `0C` reply with version 1) and fixes the CRC. It then sends the image, with nothing else going out meanwhile.
-- **Lost links (build 65):** when a send stalls or the link drops, the app reconnects and carries on from 64 packets before the last confirmed one, without the start packet, up to 5 times and while the watch's time limit (100 s stock, 200 s ours) has 15 s left. Nothing else is sent to the watch on those reconnections. See [[BLE Protocol]].
+- **Lost links (build 65):** when a send stalls or the link drops, the app reconnects and carries on from 64 packets before the last confirmed one, without the start packet, up to 5 times and while the watch's time limit (100 s stock, 200 s ours) has 15 s left. Nothing else is sent to the watch on those reconnections. Since build 66 it first checks the watch is still in the update (our firmware's status `60`; the stock firmware's update-screen link setting), and stops if it restarted. See [[BLE Protocol]].
+- **Pace (build 66):** the vendor app's pace (1 ms after each confirmation) for the stock firmware; 15 ms between packets for ours, whose 60 ms link and 8-packet receive buffer overflowed unpaced.
 - **RetroWatch running** (2026-12-16; its update path used on the watch 2026-12-17): its state (on trial, kept, stuck), **Keep RetroWatch**, **Go back**, and, once kept, **Send an update**: the app asks RetroWatch to free and erase its other bank (`6D`, progress shown), then sends the image as usual. Flash backup and chip IDs as for the dumper.
 - **Dumper running** (device info version 1):
   - restore status, with a **Back to stock** restart once the restore is done;

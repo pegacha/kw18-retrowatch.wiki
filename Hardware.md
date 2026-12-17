@@ -85,10 +85,10 @@ Traced in the disassembly of 2806. Pin numbers in the code are the SDK's (`0x000
 | **PA5** | 11 | **vibration motor** | on = output high with the 10 kΩ pull-up; off = low with the 100 kΩ pull-down |
 | **PB1** | 15 | **battery voltage** | ADC |
 | PB2 | 16 | charger detect, active low | input with interrupt |
-| PB3, PB5 | 17, 19 | unknown outputs | driven low together with the motor in one power-down path (`0x77D0`); PB3 driven high in another (`0xEEF4`). Most likely power or LED for the heart-rate sensor |
-| PB4 | 18 | unknown | sampled by the ADC |
+| PB3, PB5 | 17, 19 | unknown outputs | driven low together with the motor in one power-down path (`0x77D0`); PB3 driven high in another (`0xEEF4`). Most likely power or LED for the heart-rate sensor. The GPIO helpers only ever make them plain GPIO with input off (`0x1FB0`, `0x2CFC`, `0x3CB4`, the power-down `0x6D68`, `0xEEF4`); the levels are set by direct register writes |
+| PB4 | 18 | an analog voltage | read by the same ADC routine as the battery (`0x3CB4`, called with PB1 = `0x102` and PB4 = `0x110` from the state machine at `0x21DC`). What it measures isn't known yet |
 | **PB6, PB7** | 20, 21 | **accelerometer I²C** (the SCL / SDA pads) | hardware I²C master |
-| PC1 | 27 | unknown input with interrupt | probably a sensor's interrupt line |
+| PC1 | 27 | input with interrupt | set up at `0x548C`/`0x5530` (GPIO, then the interrupt helper `0x10FD4`); most likely the 0x38 sensor's interrupt line |
 | PC2 | 28 | touch key, active high | input with interrupt |
 | PC3, PC5 | 29, 31 | display SPI data and clock | |
 | PC4 | 30 | display SPI data in | |
@@ -102,9 +102,21 @@ Traced in the disassembly of 2806. Pin numbers in the code are the SDK's (`0x000
 - Samples come from the FIFO: `FIFO_SRC` (`0x2F`) gives the count, then 6 bytes per sample from `0xA8` (auto-increment). Other set-ups: `0x507C` raise-to-wake, `0x50E8` power-down.
 - RetroWatch reads it every 200 ms and counts steps itself (`firmware/retrowatch/accel.c`, `pedometer.c`).
 
-### A second I²C chip at `0x38`
-- Same bus. The set-up writes registers `0x00`–`0x0E`, `16=3F`, `1A=0A`, `0D=91`, `0E=57`, `3A=00`; readings come from `0x3D`, `0x20` (3 bytes), `0x09`, `0x30`, `0x07` (4 bytes) and `0x0F`. The reading at `0x3D` is capped at 100 and checked against 15.
-- Most likely the heart-rate / blood-pressure / SpO₂ sensor (the watch reports all three). Not identified: no name or version string in the image. RetroWatch doesn't use it yet.
+### The heart-rate sensor at I²C `0x38` (2026-12-17)
+- Same bus as the accelerometer. The stock firmware talks to it through two helpers: `0xD74C` writes one register (device byte `0x70`), `0xD768` reads one or more.
+- **Chip ID: register `0x0F` reads `0x73`.** The probe (`0x17E18`, run once at start-up from `0xD540`) writes `00=00, 01=F0, 02=00, 03=03, 15=F0, 16=1F, 31=03, 07=42, 08=02, 09=02, 1A=02, 3A=00, 00=13`, reads registers 0–3 back (they must be `13 F0 00 03`) and requires `0F = 73`. Then it stops the chip (`0x17CD4`: `00=00, 01=00, 3A=00`, a read, `7F=01`).
+- **No markings on the package and no name anywhere in the image**, so the part is still unidentified. Searches for a PPG chip at `0x38` with ID `0x73` found nothing yet.
+- What the registers do, from how they're used (`0x17738`, the measuring routine, about once a second from `0xD5B4`):
+  - `00`: start (`13`) and stop (`00`); `7F = 01` after stopping, most likely power-down or reset.
+  - `05`/`06`: a 16-bit setting, `0x04D0` or `0x01D8` (most likely the sample period).
+  - `07`, `09`, `0A` (and `08`, `0B`–`0E`): LED drive and gain. The routine rewrites them in a loop, starts, waits, and reads the result, the shape of an LED/gain auto-calibration.
+  - `16` (`3F`/`1F`/`0F`), `1A` (`0A`/`02`), `0D=91`, `0E=57`, `31`, `32`, `3A`: further set-up.
+  - `30`: status (polled for "ready"); `20`: the sample, 2 or 3 bytes; `3D`: a value capped at 100 and checked against 15; `07` can be read as 4 bytes.
+- The samples go to an algorithm at `0x5344`, `0x52AC`, `0x5180`, configured at start-up through `0x1766C(4, 8, 8, 3)`, `0x17704(1, 50)` and `0x17718(16, 240)`. That library makes heart rate, blood pressure and SpO₂ out of one optical signal.
+- RetroWatch doesn't use the sensor yet.
+
+### Power saving (2026-12-17)
+- The stock firmware uses the SDK's sleep between Bluetooth connection events (`blt_brx_sleep` is at `0x0D7C` in the image). RetroWatch turns sleep off (`bls_pm_setSuspendMask(SUSPEND_DISABLE)`), so it draws far more current. Which pins wake the stock firmware, and its suspend mask, are still to be traced.
 
 ### Vibration motor
 - PA5, see the table. The stock firmware plays patterns (`0xAEC8(count, on, off)`, ticked every 40 ms by `0xAE68`): `1, 3, 22` (one 120 ms buzz), `1, 2, 18`, `1, 2, 23`, `6, 5, 55` (six 200 ms buzzes) and `10, 8, 42` (ten 320 ms buzzes, 1.68 s apart). Which one belongs to notifications, calls, alarms and "find my watch" is my reading of the code, not checked on the watch.

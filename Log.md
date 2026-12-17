@@ -4,7 +4,7 @@ Back to [[KW18 Overview|Home]]. Newest first.
 
 ## 2026-12-17 (evening): an SWS route to put RetroWatch 15 on
 - RetroWatch 13 can't change its flash over Bluetooth (see below), so the way out is SWS. `tools/swsdump` can now write as well as read:
-  - The StickS3 firmware (version 4) adds `erase` (4 KB sector) and `write` (one page). The flash commands it sends are read, read ID, read status, write enable, sector erase and page program: never a status-register write or a chip erase.
+  - The StickS3 firmware (version 4, then 5) adds `erase` (4 KB sector) and `write` (one page). The flash commands it sends are read, read ID, read status, write enable, sector erase and page program: never a status-register write or a chip erase.
   - `swsflash.py` writes the flash the watch would have if the stock firmware had just installed RetroWatch 15: the original dump (SHA-256 checked), 15 in 0x20000 with its flag, and the stock marker zeroed.
   - It saves the flash first, asks once, writes only differing sectors (each read back), then reads all 512 KB back.
 - Its write order keeps a complete image bootable after every erase and program:
@@ -28,6 +28,14 @@ Back to [[KW18 Overview|Home]]. Newest first.
   - It finds the original dump by its hash and flashes the StickS3 only if needed.
   - If the connection fails, it probes the SWS line.
 - RetroWatch 13 never sleeps and only reads PC7, so SWS should answer better than it did on stock (0 V on 2026-12-14). Not yet run on the watch.
+- Compared with ngxson's Flipper Zero app "Telink SWS" (flipper-telink, made for the TLSR825x):
+  - It uses 3-byte SWS addresses. That's the 825x form: David Given's telinkdebugger, tested on a TLSR8232 (ID 0x5316), uses 2 bytes like ours, and so does pvvx's TlsrPgm for the older 826x family.
+  - From it, StickS3 firmware 5 takes four things:
+    1. It waits for the line to rise after a read request before timing the reply.
+    2. It allows 400 µs for a reply to start and 200 µs between edges (was 30 µs).
+    3. It deselects the flash before every command.
+    4. It has a `flashstatus` command. `swsflash.py` refuses to write if BP0-BP2 are set, and never writes the status register.
+- `flash.ps1` installs nothing that's already there. pyserial is installed only if missing; esptool only when the StickS3 needs flashing. It always takes the newest RetroWatch from the catalog.
 
 ## 2026-12-17 (afternoon): RetroWatch stops answering about 40 packets into a send
 - Sending RetroWatch 14 to RetroWatch 13 (build 65): every try, first and resumed, went quiet after about 40 packets ("no confirmation from Android" 5 s later). The link ran at RetroWatch's own 60 ms, latency 0; unpaced, Android packs about 5 packets into each connection event, and RetroWatch's receive buffer holds 8 (`MYFIFO_INIT(blt_rxfifo, 64, 8)`). Most likely it overflows whenever the main loop misses an event. The stock firmware runs its updates at 15–22.5 ms, about one packet per event.

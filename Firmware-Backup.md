@@ -46,7 +46,7 @@ Telink chips have a single-wire debug interface (**SWS**) that can read and writ
 4. Save it to `backup\` **and** a second place off this PC. The dump is the vendor's firmware, so it stays out of the public repo (`backup/` and `*.bin` are git-ignored).
 
 The same setup is our **unbrick/recovery path** for custom firmware.
-- **Writing (2026-12-17):** swsdump's StickS3 firmware 4 can erase sectors and program pages. `tools/swsdump/flash.ps1` (one line in PowerShell) puts RetroWatch back on a watch stuck on a RetroWatch that can't take updates.
+- **Writing (2026-12-17):** swsdump's StickS3 firmware (version 5) can erase sectors and program pages. `tools/swsdump/flash.ps1` (one line in PowerShell) puts RetroWatch back on a watch stuck on a RetroWatch that can't take updates.
   - It writes the original dump with RetroWatch in the second bank, as a stock-firmware install would leave it.
   - The write order keeps an image bootable throughout.
   - See [[Log]] for 2026-12-17 (evening) and the tool's README. Not yet run on the watch.

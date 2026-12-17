@@ -85,10 +85,10 @@ Traced in the disassembly of 2806. Pin numbers in the code are the SDK's (`0x000
 | **PA5** | 11 | **vibration motor** | on = output high with the 10 kΩ pull-up; off = low with the 100 kΩ pull-down |
 | **PB1** | 15 | **battery voltage** | ADC |
 | PB2 | 16 | charger detect, active low | input with interrupt |
-| PB3, PB5 | 17, 19 | unknown outputs | driven low together with the motor in one power-down path (`0x77D0`); PB3 driven high in another (`0xEEF4`). Most likely power or LED for the heart-rate sensor. The GPIO helpers only ever make them plain GPIO with input off (`0x1FB0`, `0x2CFC`, `0x3CB4`, the power-down `0x6D68`, `0xEEF4`); the levels are set by direct register writes |
+| PB3, PB5 | 17, 19 | heart-rate sensor power or LEDs (most likely) | driven low together with the motor in one power-down path (`0x77D0`); PB3 driven high in another (`0xEEF4`). Most likely power or LED for the heart-rate sensor. The GPIO helpers only ever make them plain GPIO with input off (`0x1FB0`, `0x2CFC`, `0x3CB4`, the power-down `0x6D68`, `0xEEF4`); the levels are set by direct register writes |
 | PB4 | 18 | an analog voltage | read by the same ADC routine as the battery (`0x3CB4`, called with PB1 = `0x102` and PB4 = `0x110` from the state machine at `0x21DC`). What it measures isn't known yet |
 | **PB6, PB7** | 20, 21 | **accelerometer I²C** (the SCL / SDA pads) | hardware I²C master |
-| PC1 | 27 | input with interrupt | set up at `0x548C`/`0x5530` (GPIO, then the interrupt helper `0x10FD4`); most likely the 0x38 sensor's interrupt line |
+| PC1 | 27 | input, active high | a wake-up pin for sleep (pull-down, wakes on high; `0x548C`). Most likely the accelerometer's interrupt, for raise to wake; possibly the heart-rate sensor's |
 | PC2 | 28 | touch key, active high | input with interrupt |
 | PC3, PC5 | 29, 31 | display SPI data and clock | |
 | PC4 | 30 | display SPI data in | |
@@ -116,7 +116,17 @@ Traced in the disassembly of 2806. Pin numbers in the code are the SDK's (`0x000
 - RetroWatch doesn't use the sensor yet.
 
 ### Power saving (2026-12-17)
-- The stock firmware uses the SDK's sleep between Bluetooth connection events (`blt_brx_sleep` is at `0x0D7C` in the image). RetroWatch turns sleep off (`bls_pm_setSuspendMask(SUSPEND_DISABLE)`), so it draws far more current. Which pins wake the stock firmware, and its suspend mask, are still to be traced.
+RetroWatch never sleeps (`bls_pm_setSuspendMask(SUSPEND_DISABLE)`), so it draws far more current than the stock firmware. How the stock firmware (2806) sleeps:
+- **Between Bluetooth events.** The decision is made every main-loop pass at `0x1F10`: unless a "busy" flag is set (bit 1 of the byte at `0x80B4FB`) or an update/transfer flag (`0x80A9D9` = 1) is on, it calls `bls_pm_setSuspendMask(SUSPEND_ADV | SUSPEND_CONN)` (`0x15868`, value 3) and sets the wake source to `PM_WAKEUP_CORE` (GPIO, `0x1585C`, value `0x20`). The SDK's `blt_brx_sleep` (`0x0D7C`) then suspends the chip between connection events. With the link at 62.5 ms and latency 20 (the watch's own request) it sleeps most of the time.
+- **Its own work wakes it on time.** The firmware keeps a software timer list (add at `0x19A0`, run at `0x1A38`, registered as the SDK's app-wakeup callback at `0x1B84`). Before sleeping it calls `bls_pm_setAppWakeupLowPower(next timer, 1)` (`0x15948`) when the next timer is due within 3 s or 8 s, so a read of the accelerometer FIFO or a screen update isn't late.
+- **Pins that wake it** (set up with the SDK's `gpio_set_wakeup`, `0x10FD4` in the image; `0x548C` arms them, `0x5530` and `0x555C` change them):
+  - PC7, the button: pull-up 10 kΩ, wakes on low;
+  - PC2, the touch key: pull-down 100 kΩ, wakes on high;
+  - PC1: pull-down 100 kΩ, wakes on high (most likely the accelerometer's interrupt, for raise to wake);
+  - PB2, the charger: its polarity is flipped each time (`0x53D8`), so the next change wakes it.
+- **Deep sleep.** When bit 2 of the same flag byte is set, `0x1F10` stops Bluetooth and calls `cpu_sleep_wakeup(DEEPSLEEP_MODE, PM_WAKEUP_TIMER, …)` directly (`0x1FAC`), most likely the "off" or flat-battery state.
+- **The heart-rate sensor is powered down for sleep:** `0x1FB0` makes PB3 and PB5 outputs driven low (port B's output register `0x80058B` and output enable `0x80058A`, bits 3 and 5).
+- **What RetroWatch needs to copy:** suspend between events when nothing is busy, the same four wake pins, an app wake-up for its own timers (the step counter's FIFO holds 0.64 s, so the accelerometer read must be scheduled, or the FIFO watermark interrupt on PC1 used), and the sensor's pins driven low.
 
 ### Vibration motor
 - PA5, see the table. The stock firmware plays patterns (`0xAEC8(count, on, off)`, ticked every 40 ms by `0xAE68`): `1, 3, 22` (one 120 ms buzz), `1, 2, 18`, `1, 2, 23`, `6, 5, 55` (six 200 ms buzzes) and `10, 8, 42` (ten 320 ms buzzes, 1.68 s apart). Which one belongs to notifications, calls, alarms and "find my watch" is my reading of the code, not checked on the watch.

@@ -2,6 +2,11 @@
 
 Back to [[KW18 Overview|Home]]. Newest first.
 
+## 2026-12-18 (afternoon, later): 24 restarted on its own; RetroWatch 25
+- **24 sent over the kept 22** (fresh read and `test-kw18-update` first; the app's sync of all the new settings went through without a failure reply). It ran from bank 0 on trial **for 30 s, then restarted by itself** (12:36:17, during a read of its bank) and the trial did its job: 22 came back, kept, from `0x20000`. Seen as: the info screen saying 22, and `72` answered "unknown" (22 has no `72`), while the device info from before the restart had said 24.
+- **Most likely cause: the main stack ran into the variables.** The stack grows down from `0x80C000` to `_end_bss_`; 22 left it 1,028 bytes, 24's new variables cut that to 760, and the last variables in RAM are the Bluetooth stack's (`blcOta`, `blt_ota_start_tick`). Interrupts have their own 384-byte stack, so this is the main loop's alone. Not proven.
+- **25** = 24 with notifications cut at 147 bytes as the stock firmware does (two 256-byte buffers down to 148, stack back to 976 bytes), and `stack_check.c`: the free stack is filled with a pattern at start-up and `72` now also reports how much was never touched, so the margin can be watched on the watch, flash reads included. Simulated on a fresh read (7,395 start-ups).
+
 ## 2026-12-18 (afternoon): RetroWatch 24, the first batch build
 - From now on features collect into batches; a build goes to the watch when a batch is ready (owner's call). **24** = 23's bolt plus:
 - **Alarms** (`0D`, labels `1C`): five, on their days or once; screen 34's vibration (`10, 8, 42` ticks, as find-watch, read from the stock screen jump table at `0x197E0`), the time and label on screen, until a press. A one-time alarm switches itself off (the app turns it on again when it re-sends its settings).

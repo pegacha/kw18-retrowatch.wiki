@@ -2,11 +2,13 @@
 
 Back to [[KW18 Overview|Home]]. Newest first.
 
-## 2026-12-18 (late morning): the reset pulse fixes the screen; RetroWatch 22
+## 2026-12-18 (late morning): the reset pulse fixes the screen; RetroWatch 22 kept
 - **21 sent over 17** (20's trial ended with a restart, `63`; fresh full read; `test-kw18-update` on it, 7,171 start-ups). On trial from `0x20000`, the panel still blank and answering as before.
 - **`72` (memory read-back) gave all `FF`**: the panel doesn't answer `2E` this way. Says nothing.
 - **`71 02`: 10 ms low on PA0, then the set-up: the picture came back**, all of it. The panel had been stuck where the software reset and restarts don't reach; a reset pulse or a power cut (the reseated cable on 2026-12-17) clears it. PA0 is the panel's reset line, confirmed.
 - **22**: every display set-up starts with the pulse (also `71 01`); `72` and `71 02` removed. `make test`, `test-kw18`, `test-kw18-next` pass.
+- **22 on the watch, kept.** 21's trial ended with `63`; fresh full read; `test-kw18-update` on it (7,171 start-ups, keep included); the app sent 22 (105 s), on trial from `0x20000`, the bank read back (code as built, CRC checks out). **The face showed at its start-up.** Keep (`6B 00`): read back, 22's first sector equals the image with its flag `4B`, and in bank 0 only 17's marker (bytes 8–11, `KNLT`) went to zeros. Restart (`63`): **kept, from `0x20000`, version 22, and the face showed again.**
+- That is also the **first keep in the second bank on the watch**, the last step of the update path that only the simulation had covered. 17 stays in bank 0 as the previous image: a 10 s hold or `6C` goes back to it.
 
 ## 2026-12-18 (morning): 19 sent, blank again; RetroWatch 20 reads the panel
 - **19 sent by the app over 17**, after a fresh full read and `test-kw18-update` on it (7,171 start-ups). Preparation cleared 28 sectors, 4,960 packets in 109 s, then 19 started on trial from `0x20000` with 17 kept in bank 0. Read back: 19 exactly as built, apart from the identity block the app fills in (MAC, calibration), the CRC over it (checks out), the trial-zeroed flag and 19's own backup area. Bank 0 byte for byte as before.

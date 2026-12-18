@@ -2,6 +2,10 @@
 
 Back to [[KW18 Overview|Home]]. Newest first.
 
+## 2026-12-18 (midday): reconnect on sight (app build 93); RetroWatch 23, a charging bolt
+- **App build 93**: while autoConnect waits, a low-power scan on the watch's address connects directly the moment it's seen → [[Android App]]. First test at the edge of range: back in 10 s; the scan fired, its direct attempt failed (133), the next autoConnect took it. A long absence (the slow case) is still to be seen.
+- **23**: put on the charger, the watch shows a lightning bolt over the whole screen for 3 s, then what was showing, lit for the rest of the usual 10 s. Taking it off only lights the screen, as before. A press, a notification or find-watch ends the bolt. Drawn with a new `lcd_fill_polygon`. The owner kept this bolt, but **art comes from free icon sets (Flaticon), not drawn by us**, from now on. Tests: `make test`, `test-kw18`, `test-kw18-next`.
+
 ## 2026-12-18 (late morning): the reset pulse fixes the screen; RetroWatch 22 kept
 - **21 sent over 17** (20's trial ended with a restart, `63`; fresh full read; `test-kw18-update` on it, 7,171 start-ups). On trial from `0x20000`, the panel still blank and answering as before.
 - **`72` (memory read-back) gave all `FF`**: the panel doesn't answer `2E` this way. Says nothing.

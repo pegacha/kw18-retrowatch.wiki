@@ -2,6 +2,12 @@
 
 Back to [[KW18 Overview|Home]]. Newest first.
 
+## 2026-12-18 (late morning): the reset pulse fixes the screen; RetroWatch 22
+- **21 sent over 17** (20's trial ended with a restart, `63`; fresh full read; `test-kw18-update` on it, 7,171 start-ups). On trial from `0x20000`, the panel still blank and answering as before.
+- **`72` (memory read-back) gave all `FF`**: the panel doesn't answer `2E` this way. Says nothing.
+- **`71 02`: 10 ms low on PA0, then the set-up: the picture came back**, all of it. The panel had been stuck where the software reset and restarts don't reach; a reset pulse or a power cut (the reseated cable on 2026-12-17) clears it. PA0 is the panel's reset line, confirmed.
+- **22**: every display set-up starts with the pulse (also `71 01`); `72` and `71 02` removed. `make test`, `test-kw18`, `test-kw18-next` pass.
+
 ## 2026-12-18 (morning): 19 sent, blank again; RetroWatch 20 reads the panel
 - **19 sent by the app over 17**, after a fresh full read and `test-kw18-update` on it (7,171 start-ups). Preparation cleared 28 sectors, 4,960 packets in 109 s, then 19 started on trial from `0x20000` with 17 kept in bank 0. Read back: 19 exactly as built, apart from the identity block the app fills in (MAC, calibration), the CRC over it (checks out), the trial-zeroed flag and 19's own backup area. Bank 0 byte for byte as before.
 - **No face on 19**, the watch not moved since the screen came back. A 10 s hold showed no RESTARTING either; the backlight flickered with the restart, and **17 then came back blank as well**. Not 19, and not the bank: the panel itself fails across restarts. 19 was not kept; 17 runs, kept, from bank 0.

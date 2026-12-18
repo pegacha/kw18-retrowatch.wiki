@@ -64,13 +64,13 @@ Read from the disassembled stock firmware 2806 (`tc32-elf-objdump -D -b binary -
 | SPI data in (MISO) | PC4 | used to read the panel's ID |
 | SPI clock | PC5 | |
 | Chip select | **PA1** | plain GPIO, low during a transfer |
-| Reset (most likely) | **PA0** | the display set-up (`0x5BE8`) drives it high before anything else |
+| Reset | **PA0** | the display set-up (`0x5BE8`) drives it high before anything else; confirmed 2026-12-18: 10 ms low unstuck a panel nothing else could. RetroWatch 22 pulses it at every set-up |
 | Command / data | **PC6** | low = command, high = data |
 | Backlight | **PA2** | off, fully on, or PWM for dimming |
 
 - **Several panel makes are supported.** At start the firmware reads the panel's ID (command `04`) and picks one of three init tables at flash `0x19308`, `0x19418` and `0x194F0`, plus a column-offset table at `0x19574`. IDs it knows include `7C 89 F0`, `E3 85 8D`, `00 91 xx` and `00 93 07`. Two of the tables start with `FF A5` and one with `FE EF`, which looks like GalaxyCore controllers. Which panel this watch has is still to be read.
 - Write routine: `0x11520` (`dc`, `byte`); transfer setup `0x116b4`; SPI setup `0x1149c`; backlight `0x5afc`.
-- **Our KW18's panel is probably the stock firmware's type 9** (seen on the watch, 2026-12-17): with its table the picture is upright and fits. The colours aren't settled yet: **a chip restart doesn't reset the panel**, so the colour inversion (`21`) that the default table switched on stayed through later tests. RetroWatch 14 sends the software reset (`01`) first.
+- **Our KW18's panel is probably the stock firmware's type 9** (seen on the watch, 2026-12-17): with its table the picture is upright and fits. The colours aren't settled yet: **a chip restart doesn't reset the panel**, so the colour inversion (`21`) that the default table switched on stayed through later tests. RetroWatch 14 sends the software reset (`01`) first. **The panel answers reads** (2026-12-18): command `04` gives the ID `33 30 25 80` (type 9, as the stock firmware reads it at `0xD9F8`), `09` the display status. It doesn't answer the memory read (`2E`). **It can get stuck**: answering, set up, display on, and blank, through restarts and the software reset; a pulse on its reset line (PA0) clears it, as cutting its power does.
 - **Each panel type has its own offset** for where the visible 160 × 80 starts in the controller's memory, used by the window routine `0x5F1C`: columns from the table at `0x19574` and rows from `0x19404`, both indexed by type − 1. Columns `0 1 1 0 1 1 1 1 0`, rows `24 26 26 24 26 26 26 26 24`; type 9 → column 0, row 24.
 
 ## Peripherals (from the stock firmware, 2026-12-17)
@@ -78,7 +78,7 @@ Traced in the disassembly of 2806. Pin numbers in the code are the SDK's (`0x000
 
 | Pin | Chip pin | What | How it's driven |
 |---|---|---|---|
-| PA0 | 2 | display reset (most likely) | high at start |
+| PA0 | 2 | display reset (confirmed) | high at start; RetroWatch 22 pulses it low 10 ms first |
 | PA1 | 3 | display chip select | |
 | PA2 | 4 | backlight | GPIO or PWM |
 | PA3, PA4 | 5, 6 | an I²C pin group the SDK also offers; set up with pulls, nothing found on it | |

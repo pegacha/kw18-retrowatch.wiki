@@ -8,7 +8,7 @@ Back to [[KW18 Overview|Home]]. Newest first.
 - **Move reminder** (`08`): in its window and days, fewer than 50 steps in 60 minutes → screen 39's vibration (`3, 8, 32`) and "TIME TO MOVE!" for 6 s, only with the screen off as the stock firmware does. The threshold and interval are ours: the stock rule isn't traced.
 - **Do not disturb** (`21`): notifications neither buzz nor light the screen in the window; alarms still ring.
 - **Raise to wake** (`1B`): our own gesture on the 50 Hz samples (sideways 0.5 s, then facing up or down within 1.5 s, held 0.2 s); not yet tried on a wrist. `72` reports the latest sample to tune it. The stock firmware instead switches the accelerometer to a 10 Hz interrupt mode on INT1 (PC1), which would stop our step counting.
-- Screen-on time (`2A`) left out: the app has no setting for it yet.
+- **Added to the same batch**: drink-water (`27`) and breathing (`31`) reminders at the app's times; the disconnect alert (`05`, "PHONE LOST" once the phone has been gone 10 s); new **music** and **find phone** screens in the button cycle (touch: play/pause, alternating since the watch can't know the phone's state; 3 s hold: next track; touch: ring/stop the phone); a 3 s hold rejects an incoming call (`1F`); the **screen-on time** (`2A 01 seconds`, 5–30 s), with a slider in the app's Time and display page (app side new too).
 - Tests: new host tests `test_schedule` and `test_raise` (a real bug caught: the move reminder took its baseline from before its window); `make test`, `test-kw18`, `test-kw18-next`, and `test-kw18-update` from the kept 22 on the latest read (7,395 start-ups). 24 grew past 0x11000, so its backup area sits at `+0x11000`.
 
 ## 2026-12-18 (midday): reconnect on sight (app build 93); RetroWatch 23, a charging bolt

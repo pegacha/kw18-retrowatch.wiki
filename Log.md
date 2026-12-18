@@ -2,6 +2,10 @@
 
 Back to [[KW18 Overview|Home]]. Newest first.
 
+## 2026-12-18 (night): the lookout fix; weather icons chosen
+- **App build 104**: when the lookout sees the watch, the waiting autoConnect request is now disconnected and closed, the direct attempt waits 600 ms for Android to finish tearing it down (connecting at once gave status 133), and the backoff starts again from 1 s, since failures while the watch was away say nothing once it's in range. Not yet seen on the phone.
+- **Weather icons**: juicy_fish has no fog icon, so the pick is Flaticon's own UIcons, solid rounded (sun `5070533`, smog `6853978`, cloud drizzle `6853830`, snowflake `5070535`, cloud `3916986`, cloud sun `6853902`). At 20×20, with a pixel lit when at least half covered, all six still read, and they're all one style. To be drawn as masks in the face's colour (`import_weather_icons.py` → `weather_icons.txt` → `make_digital.py`); waiting for the owner's OK to download them.
+
 ## 2026-12-18 (evening, late): heart rate; RetroWatch 29
 - **Reference**: 60 s on a resting wrist while the owner counted **about 81**. Counting filtered peaks gave 82, but on synthetic pulses peak counting reads 85-90 whatever the real rate (noise bumps 0.4 s apart count as beats), so that agreement was luck. A spread-of-spacing check couldn't tell the pulse (30-56 % on 30 s windows) from noise (50 %) either.
 - **Autocorrelation instead** (`heart_rate.c`): a 0.3 s high-pass and a 3-sample sum, then the sum of x[n]·x[n−lag] for lags 4-18 samples, the shortest lag within 20 % of the best (a pulse also matches two beats on), a parabola for the fraction. How well it matches separates the cases: synthetic pulses 80-90 %, the wrist 50-72 %, noise 8-19 %; under 30 % there is no reading. Synthetic 45-140 bpm read within 1; at 170 it halves, so the range stops at 150. The recording reads 70-76 bpm against the count of 81: one count, a cheap sensor; to be compared again on the watch, where the sample rate comes from the watch's clock, not phone timestamps.

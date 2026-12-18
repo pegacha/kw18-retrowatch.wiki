@@ -2,6 +2,11 @@
 
 Back to [[KW18 Overview|Home]]. Newest first.
 
+## 2026-12-18 (evening, late): heart rate; RetroWatch 29
+- **Reference**: 60 s on a resting wrist while the owner counted **about 81**. Counting filtered peaks gave 82, but on synthetic pulses peak counting reads 85-90 whatever the real rate (noise bumps 0.4 s apart count as beats), so that agreement was luck. A spread-of-spacing check couldn't tell the pulse (30-56 % on 30 s windows) from noise (50 %) either.
+- **Autocorrelation instead** (`heart_rate.c`): a 0.3 s high-pass and a 3-sample sum, then the sum of x[n]·x[n−lag] for lags 4-18 samples, the shortest lag within 20 % of the best (a pulse also matches two beats on), a parabola for the fraction. How well it matches separates the cases: synthetic pulses 80-90 %, the wrist 50-72 %, noise 8-19 %; under 30 % there is no reading. Synthetic 45-140 bpm read within 1; at 170 it halves, so the range stops at 150. The recording reads 70-76 bpm against the count of 81: one count, a cheap sensor; to be compared again on the watch, where the sample rate comes from the watch's clock, not phone timestamps.
+- **29**: the measuring set-up as the stock one with period `01D8`, FIFO on, LED `7F`; a heart-rate screen after the face (30 s, lit while measuring); `38` for the app's "Measure now" (`38 01 s bpm 0 0 0`). RAM: the face's element table to 32 (the built-in face has 16), stack 1,032 bytes. App: RetroWatch's first non-zero reading is the result.
+
 ## 2026-12-18 (evening, later): 28 on the watch; a pulse from the sensor
 - **28 sent over 27** (fresh read, `test-kw18-update` 7,395 start-ups). The transfer stalled mid-way (the update screen showed "waiting for phone"), the app carried on where it stopped, and 28 started on trial from bank 0. The drink-water reminder went off on the watch, as set in the app.
 - **The sensor answers** (`77 01 01`). Raw samples are signed 16-bit (`hi lo` of register `20`), the third byte a tag. With the stock mode-1 period `04 D0` it makes about 5.3 samples a second; with `05 06 = 01 D8` (the stock calibration's measuring period) about 13. `3A = 01` turns the FIFO on (count at `3D` climbs); without it only one sample at a time is kept.

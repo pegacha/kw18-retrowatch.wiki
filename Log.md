@@ -2,6 +2,11 @@
 
 Back to [[KW18 Overview|Home]]. Newest first.
 
+## 2026-12-18: the stock firmware mapped → [[Stock Firmware]]
+- The command dispatcher's jump table (`0x1AFB8`) gives the commands the KW18 really handles; `19` (auto measure) is among the ignored ones, which contradicts what was seen on the watch: open.
+- All 46 screens named by drawing each one's own calls (HELLO and BYE are screens 1 and 45; 37 is the step goal, 39 the sedentary reminder, 41 a QR code).
+- A HID service with a Consumer Control report, a 12×12 Unicode font for notifications (Latin, Greek, Cyrillic, Thai, Vietnamese; no CJK), the settings block at `0x78000`, the 15-minute activity log at `0x79000`, notifications at `0x1D000`.
+
 ## 2026-12-17 (night): blank screen was the ribbon cable; RetroWatch 18, then 19
 - **Blank panel, working backlight** on 17, then on 15 (a 10 s hold went back to it), then on 18; Bluetooth, commands and the motor all worked. Reseating the display's ribbon cable brought the picture back. Lesson: a blank panel with a working backlight is a connection fault first.
 - **18** drove PB3 high as a guess (the stock firmware sets PB3 from a stored setting before each display set-up, `0xEEF4`), added the pin report (`64`) and a 20% battery floor: keep, go back and update preparation refuse below 20% (error 20), the 10 s hold only restarts, and the app (build 87) won't send below 20% or with the level unknown. 18 went over 17 the normal way: preparation in 17, the transfer into the second bank and 18's first start there all worked on the watch. It was never kept; the resets ended its trial and 17 runs, kept.

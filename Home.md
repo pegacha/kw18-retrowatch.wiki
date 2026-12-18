@@ -23,6 +23,7 @@ A Casio-look retro smartwatch, the **KW18** (also the name it advertises over Bl
 - [[Firmware Backup]]: the routes to a backup (SWS pin, BLE dumper)
 - [[Dumper Firmware]]: our small firmware that restores the stock one, then dumps and probes over BLE
 - [[RetroWatch Firmware]] · [[Stock Watch Faces]]: our own firmware: trial, keep, go back, and its own update path
+- [[Stock Firmware]]: what the KW18's own firmware does: commands, screens, features, flash layout
 - [[Tools and Setup]]: installed tools, how to run kw18tool
 - [[Android App]]: the RetroWatch app, its structure and how to build it
 - [[Roadmap]]: phases and next steps

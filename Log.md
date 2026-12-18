@@ -2,6 +2,12 @@
 
 Back to [[KW18 Overview|Home]]. Newest first.
 
+## 2026-12-18 (morning): 19 sent, blank again; RetroWatch 20 reads the panel
+- **19 sent by the app over 17**, after a fresh full read and `test-kw18-update` on it (7,171 start-ups). Preparation cleared 28 sectors, 4,960 packets in 109 s, then 19 started on trial from `0x20000` with 17 kept in bank 0. Read back: 19 exactly as built, apart from the identity block the app fills in (MAC, calibration), the CRC over it (checks out), the trial-zeroed flag and 19's own backup area. Bank 0 byte for byte as before.
+- **No face on 19**, the watch not moved since the screen came back. A 10 s hold showed no RESTARTING either; the backlight flickered with the restart, and **17 then came back blank as well**. Not 19, and not the bank: the panel itself fails across restarts. 19 was not kept; 17 runs, kept, from bank 0.
+- **The stock firmware reads the panel before setting it up**: `0xD788` makes the display pins plain GPIO, `0xD9F8` clocks out command `04` and clocks the 4-byte ID back in on the data line (PC3, 10K pull-up), `0x5CA8` picks the table from the ID (`33 30 25 80` → type 9, `33 30 23 80` → 8, `7C 89 F0` → 1, `E3 85 8D` → 5, `85 85 52` → 7, `00 91 07` → 4, `00 93 07` → 6), `0x11724` gives the pins back to SPI. It never pulses the reset line low. It runs once, from the power-on screen.
+- **20** = 19 plus that read: the ID at start-up, and command `71` (`71 00` report, `71 01` set the display up again and redraw) with the ID then and now, the display status (`09`) and power mode (`0A`). No answer means the connection; an answer with the display on means the set-up or the panel. Still always type 9. Tests: `make test`, `test-kw18`, `test-kw18-next`, and `test-kw18-update` on a fresh read (7,171 start-ups).
+
 ## 2026-12-18: the stock firmware mapped → [[Stock Firmware]]
 - The command dispatcher's jump table (`0x1AFB8`) gives the commands the KW18 really handles; `19` (auto measure) is among the ignored ones, which contradicts what was seen on the watch: open.
 - All 46 screens named by drawing each one's own calls (HELLO and BYE are screens 1 and 45; 37 is the step goal, 39 the sedentary reminder, 41 a QR code).

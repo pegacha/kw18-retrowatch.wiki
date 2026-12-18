@@ -2,6 +2,12 @@
 
 Back to [[KW18 Overview|Home]]. Newest first.
 
+## 2026-12-18 (afternoon, late): 25 kept; the stack measured; the touch key silent
+- **25 on the watch** (sent by the owner from the app): `72` gave **152 bytes of stack never touched out of 976**, so the main loop had already used about 824. 24's 760 really was too little. A full read of 25's bank didn't change it (the peak isn't the read stream). Lying flat on the charger the accelerometer reads **z = +1030 mg**: face up is +z.
+- **25 kept** at the owner's word: keep read back (25's first sector as the image with its flag; in 22 only the `KNLT` marker zeroed), and a restart came back kept, version 25, from bank 0.
+- **26** (built, not sent): `draw_info` builds and draws a line at a time; it had been folded into `draw_current` with an 8-line buffer, a 268-byte frame on every redraw. Now 72 bytes.
+- **The touch key never reaches its pin**: PC2 read low once a second for a minute while the owner pressed it (pin report `64`). Not the firmware's pin set-up (PC2 stays plain GPIO; the SDK sets each pin's function and pull in its own field). Touch last worked on RetroWatch before the display cable was reseated (2026-12-17); the touch pad is most likely wired through that ribbon. The stock firmware also pulls PC2 down (100 kΩ) and drives PB5 high while awake; PB5 already reads high.
+
 ## 2026-12-18 (afternoon, later): 24 restarted on its own; RetroWatch 25
 - **24 sent over the kept 22** (fresh read and `test-kw18-update` first; the app's sync of all the new settings went through without a failure reply). It ran from bank 0 on trial **for 30 s, then restarted by itself** (12:36:17, during a read of its bank) and the trial did its job: 22 came back, kept, from `0x20000`. Seen as: the info screen saying 22, and `72` answered "unknown" (22 has no `72`), while the device info from before the restart had said 24.
 - **Most likely cause: the main stack ran into the variables.** The stack grows down from `0x80C000` to `_end_bss_`; 22 left it 1,028 bytes, 24's new variables cut that to 760, and the last variables in RAM are the Bluetooth stack's (`blcOta`, `blt_ota_start_tick`). Interrupts have their own 384-byte stack, so this is the main loop's alone. Not proven.

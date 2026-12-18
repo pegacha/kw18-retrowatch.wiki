@@ -18,7 +18,7 @@ Kotlin 2.4.21 · AGP 9.5.3 · Gradle 9.9.4 · Jetpack Compose (BOM 2026.12.00) �
 | Package | Class | Role |
 |---|---|---|
 | (root) | `RetroWatchApplication` | creates the app-wide objects (no DI framework) |
-| `ble` | `WatchConnection` | GATT connection. One operation at a time; autoConnect for reconnection; `connectNow` for a direct attempt; follows the Bluetooth switch (`BLUETOOTH_OFF` state) |
+| `ble` | `WatchConnection`, `WatchLookout` | GATT connection. One operation at a time; autoConnect for reconnection, with a low-power scan for the watch's address alongside it that connects directly the moment the watch is seen; `connectNow` for a direct attempt; follows the Bluetooth switch (`BLUETOOTH_OFF` state) |
 | `ble` | `WatchScanner` | scans for the `0x56FF` service |
 | `watch` | `WatchManager` | owns the connection and the status. On every connect: time sync → device info → activity → battery |
 | `service` | `WatchService` | foreground service (`connectedDevice`) that keeps the connection alive |
@@ -81,6 +81,7 @@ Icons are Flaticon's, by juicy_fish (solid style), for the tabs and each section
 - Notifications use the vendor's type for 20 known apps (full table in [[BLE Protocol]]). Everything else goes as SMS, the only type confirmed to show; the vendor sends OTHER (100) instead. Calls use CALL.
 - Emoji are stripped from notification titles and text (`WatchText.removeEmoji`): the watch shows them as empty boxes. Accents are kept.
 - If a connection keeps dropping, reconnects wait 1 s, 2 s, 4 s… up to 30 s. Without that it spun ~25 times in 100 ms after a reinstall.
+- **Reconnecting on sight** (2026-12-18): Android's autoConnect can take minutes to notice the watch again, though the watch advertises all the time (every 30–35 ms, asleep or awake, so waking it changes nothing on the radio). While autoConnect waits, `WatchLookout` runs a low-power scan filtered on the watch's address; when it sees the watch it closes the waiting autoConnect and connects directly. A failed direct attempt falls back to the usual backoff. The scan stops when the link is up and restarts every 25 minutes (Android stops finding anything with a scan older than 30). First test: the watch at the edge of range, back in 10 s; the scan fired once, its direct attempt failed (133) and the next autoConnect took it.
 - A dropped GATT object is **closed and replaced** on the next try, with only one retry scheduled at a time. Calling `connect()` again on the old autoConnect object stacked up requests that all failed together (status 62 every 200 ms). Fixed 2026-12-13.
 - GATT operations take the callback's own `BluetoothGatt`: when the link is still up, Android reports "connected" and "services found" before `connectGatt()` returns.
 - OTA is deliberately not in the app until the firmware is backed up ([[Firmware Backup]]).

@@ -2,6 +2,14 @@
 
 Back to [[KW18 Overview|Home]]. Newest first.
 
+## 2026-12-18 (evening, later): 28 on the watch; a pulse from the sensor
+- **28 sent over 27** (fresh read, `test-kw18-update` 7,395 start-ups). The transfer stalled mid-way (the update screen showed "waiting for phone"), the app carried on where it stopped, and 28 started on trial from bank 0. The drink-water reminder went off on the watch, as set in the app.
+- **The sensor answers** (`77 01 01`). Raw samples are signed 16-bit (`hi lo` of register `20`), the third byte a tag. With the stock mode-1 period `04 D0` it makes about 5.3 samples a second; with `05 06 = 01 D8` (the stock calibration's measuring period) about 13. `3A = 01` turns the FIFO on (count at `3D` climbs); without it only one sample at a time is kept.
+- **Levels**: stronger LED drive (`07`) reads more negative: `46` about −1,600, `60` −7,500, `7F` −13,400; the noise is about 1 % of the level. The offsets `0B`–`0E` barely move it, and set to 0 the readings saturate (`7FFF`). 
+- **A pulse**: 30 s at rest with `07 = 7F`, period `01D8`, FIFO on: after the first 3 s (a settling transient) and a 1.5 s moving-average high-pass, the peaks come every 0.64–0.80 s, median **83 bpm**. Weak, as expected of the part, but there.
+- The owner's expectations: a cheap sensor; aim for a believable resting rate, and show nothing rather than a guess when the signal is poor.
+- **App**: twice the lookout's direct attempt failed at once (status 133) after it closed the waiting autoConnect, and the app then waited the full 30 s backoff. To fix.
+
 ## 2026-12-18 (evening): the heart-rate sensor, the stock driver traced; RetroWatch 28
 - **Not identified**: no PPG part online answers at `0x38` with `0x73` at register `0F` (HRS3300, EM7028, OB1203, MAX86150 checked). Copied from the stock driver instead.
 - **The stock driver** (→ [[Hardware]]): once a second (`0xD5B4`, 980 ms) a state machine (`0x17EFC`) calibrates (mode 2 of `0x17738`: LED/gain registers `07`, `09`, `0A` hunted with `00 = 13` runs, status `30`, sample `20`) then measures (mode 1, `0x17BC6`): `00=00 01=[cal] 03=03 07=[A370] 08/09/0A=[A370]&3F 05=04 06=D0 16=0F 0B 0C 0D 0E 1A=02 32=00 3A=00 00=13`. The FIFO (`0x17520`): count at `3D` (≤ 100), samples from `20`, 3 bytes (high, low, a tag), 15 at a time. Start-up `0x1766C(4, 8, 8, 3)`: LED drive `0x43 + 3`, and `-100 ×` its arguments as big-endian offsets: `0D 0E = FE 70`, `0B 0C = FC E0`. A beat finder (`0x18044`) and the vendor's heart-rate/BP/SpO₂ maths (`0x5344`, `0x52AC`, `0x5180`) follow; readings under 52 are dropped. Initial data: flash `0x1B76C` → RAM `0x80A100`.

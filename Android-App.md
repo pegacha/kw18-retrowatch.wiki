@@ -124,6 +124,11 @@ Icons are Flaticon's, by juicy_fish (solid style), for the tabs and each section
 - **Google Health** (the renamed Fitbit app) reads all of these from Health Connect except blood pressure, once it's turned on in Google Health: Connections → Partner apps → Sync your favorite health apps. The Phone tab says so.
 - **Write permissions only.** `HealthPrivacyActivity` is the page Health Connect shows about this. Health Connect needs it (an intent filter up to Android 13, an activity alias from 14).
 
+## Camera, restart, name (build 105, 2026-12-20)
+- **Camera remote** (Watch tab → Try it): the app's own camera screen (CameraX). While it's open the watch shows its camera screen (`07 01`); the watch's press (`06 02`) takes a photo into Pictures/RetroWatch; a hold on the watch (`06 03`) or leaving the screen closes both.
+- **Restart** and **Clear its data** (Watch tab → Restart), each confirmed: `0E 01`, `0E 02`.
+- **Watch name** (Settings → Display): `2C 1D 00 name`, printable ASCII up to 13 characters, sent with the other settings.
+
 ## Watch settings
 The **Settings** tab:
 - **Display:** 12/24-hour clock, menu language (defaults to the phone's), raise-to-wake hours.

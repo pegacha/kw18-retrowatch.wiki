@@ -151,7 +151,7 @@ Numbers 0, 17, 18, 24, 25 and 43 draw nothing.
 - **Notifications.**
   - Reassembled from `12`, shown on screens 22/23, and saved in flash at `0x1D000`–`0x1EFFF`.
   - The slots are 256 bytes, 15 per sector: app type, time, length, UTF-8 text.
-  - Text is drawn with a **12×12 Unicode font** (`0x6520`; 18 bytes a glyph, tables from `0x62AE0` to `0x73FFF`). It covers:
+  - Text is drawn with a **12×12 Unicode font** (`0x6520`; 18 bytes a glyph, from `0x6E000` to about `0x740CE`: the bases in its code, `0x6DDC0`, `0x6C980`, `0x62AE0`…, only point lower for code points it never draws). It covers:
     - Latin, Latin-1 and Latin Extended (U+0020–024F);
     - Greek and Cyrillic (U+0370–052F), Thai (U+0E00–0E7E), Vietnamese (U+1E80–1EFF);
     - general and CJK punctuation, and full-width forms.
@@ -176,12 +176,13 @@ Numbers 0, 17, 18, 24, 25 and 43 draw nothing.
 | `0x1F000`–`0x1FFFF` | empty |
 | `0x20000`–`0x3BFFF` | the second bank (update target) |
 | `0x3C000`–`0x67FFF` | graphics: faces, icons, labels, pictures (RGB332 and 1-bit) |
-| `0x62AE0`–`0x73FFF` | the 12×12 Unicode font; `0x68000`–`0x6DFFF` is blank glyph space |
+| `0x68000`–`0x6DFFF` | zeros, referred to by nothing in the code (checked 2026-12-20) |
+| `0x6E000`–`0x740CE` | the 12×12 Unicode font |
 | `0x74000` | SDK pairing storage (disabled) |
 | `0x76000` | SDK: the MAC address |
 | `0x77000` | SDK: crystal calibration (empty on this watch) |
 | `0x78000` | settings, below |
-| `0x79000`–`0x7AFFF` | activity log, 20-byte records, 2 KB pages |
+| `0x79000`–`0x7BFFF` | activity log, 20-byte records, 2 KB pages: `(slot + 0xF2) << 11` for slots 0–5, and `0x7B800` by itself (corrected 2026-12-20; the dump only had data to `0x7AFFF`) |
 | `0x7D000`–`0x7FFFF` | used by `0x054C`, `0x2CFC` and `0x42F8`; empty in the dump |
 
 ### Settings, `0x78000` (and RAM `0x80B0C0`)

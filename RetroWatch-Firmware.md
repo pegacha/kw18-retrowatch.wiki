@@ -14,6 +14,13 @@ Our own firmware for the KW18. It keeps the stock command protocol, so the [[And
 - Display, clock, button, touch key, charger input, as in version 10.
 - Pins and chips used: [[Hardware]].
 
+## From version 30 (built 2026-12-20, not yet on the watch)
+- **Saved data** in flash at `0x78000`–`0x7FFFF` (stock's settings and logs; stock is a backup only now): settings (`0x78000`, 2 sectors), messages (`0x7A000`, 2), history (`0x7C000`, 4). Each is a ring of records whose header is written last. Settings are the newest packet of each kind, replayed through the command handler at start-up; an unchanged packet writes nothing.
+- **History** as stock keeps it: 15-minute slots of steps, a sleep state a minute and the heart rate; stock's `03`, `0F` and `24` answered, so the app's sync, sleep summary and Health Connect export work. Distance and kcal from height and weight (stride 0.415 × height; 0.75 kcal/kg/km).
+- **Screens**, a press steps through them: face, activity, sleep, heart rate, messages, music, find phone, stopwatch, power, info. A 3 s hold is the screen's action (read the messages, play/pause, ring, start/stop/reset, the power menu, measure again).
+- **Switching off** keeps the chip running (no deep sleep: its wake path restarts the chip, which a trial image never exercises): Bluetooth off, panel asleep, suspended 2 s at a time. A 3 s hold or the charger switches it on. Battery low is said at 10 %; a minute at 0 % switches it off.
+- Camera remote (`07`, `06 02`, `06 03`), restart and clear data (`0E`), the advertised name (`2C`; the GATT name stays KW18).
+
 ## Watch faces
 - One face at a time. The format (`.rwf`, `firmware/faces/README.md`) is a small file: a palette, pictures (1-bit masks drawn in a palette colour, or RGB332), and a list of elements, each tied to a value (hour, minute, second, month, day, steps, battery, Bluetooth, charging, weather, temperature). It's made to be sent from the phone later; version 11 has only the built-in face.
 - `firmware/faces/make_digital.py` builds the built-in face from the stock firmware's own graphics and checks it against frames drawn by the stock firmware's rules. The app shows the same file as its preview, drawn by the same rules (`FaceFile` in the protocol module).

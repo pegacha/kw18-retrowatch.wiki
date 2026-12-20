@@ -2,6 +2,10 @@
 
 Back to [[KW18 Overview|Home]]. Newest first.
 
+## 2026-12-20 (night): see-through effects; RetroWatch 31 published for testing
+- **Transparency without the watch blending**: an effect's colour is mixed into the face's background on the phone, so on a plain background it looks see-through. Drop shadow at 60 %; the glow is now soft, three rings by distance at 70, 45 and 20 %; the outline stays solid. Effects are 16-colour pictures whose indices are the mixed colours (palette slots 4 onwards), one element per text as before. Where an effect crosses another element it covers it; real blending on the watch would be RetroWatch 32.
+- **31 replaces 30 in the catalog**, at the owner's word, to try everything on the watch at once.
+
 ## 2026-12-20 (evening): face templates in the app (build 108)
 - **The owner**: both a designer and templates eventually; templates first. Text effects such as a drop shadow or glow, as presets rather than drawn, one at a time.
 - **Effects are worked out on the phone**: drop shadow (the text 2 px down and right), glow (the text thickened 2 px, round), outline (thickened 1 px), each a second mask in its own colour drawn under the text. The watch only draws two layers: nothing new in the firmware.

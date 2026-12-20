@@ -10,6 +10,8 @@ Back to [[KW18 Overview|Home]]. Newest first.
 - **RAM**: text fields kept as a hash and a length instead of a copy (224 → 40 bytes); the stack has 1,044 bytes, the deepest chain 804. Image 99,892 bytes. Every host test passes; `test-kw18` 13,731 and `test-kw18-next` 13,707 start-ups.
 - **App** (build 105): camera remote screen (CameraX; the watch's press takes the photo, to Pictures/RetroWatch), restart and clear data on the Watch tab, the watch's name in Settings → Display.
 - **Not yet seen on the watch**: all of it. Sleep thresholds and the movement count are first guesses.
+- **Weather icons**: Flaticon's UIcons, solid rounded (sun, smog, cloud drizzle, snowflake, cloud, cloud sun), downloaded with the owner's OK and made into 20×20 masks (`import_weather_icons.py` → `weather_icons.txt`; the PNGs stay out of the repo), drawn in the digits' colour. Credited in the README and the app's About (build 106). The face file went from about 4.4 KB to 2.4 KB; image 30 is now 95,796 bytes (`test-kw18` 13,702, `test-kw18-next` 13,682).
+- **Blood pressure and SpO₂ stay out**: SpO₂ needs red and infrared light, blood pressure a cuff or a calibration against one; the one green-light sensor can give neither, so stock's values were the vendor's formulas on the heart rate.
 
 ## 2026-12-18 (night): the lookout fix; weather icons chosen
 - **App build 104**: when the lookout sees the watch, the waiting autoConnect request is now disconnected and closed, the direct attempt waits 600 ms for Android to finish tearing it down (connecting at once gave status 133), and the backoff starts again from 1 s, since failures while the watch was away say nothing once it's in range. Not yet seen on the phone.

@@ -2,6 +2,13 @@
 
 Back to [[KW18 Overview|Home]]. Newest first.
 
+## 2026-12-20 (late night): 31 on the watch and kept; RetroWatch 32 built
+- **31 sent** over 27 (fresh read, `test-kw18-update` 7,619 start-ups): 6,502 packets in 142 s, started on trial, version `1F`. The owner: face fine, screens fine; kept it (`6B 00`, then `60 04`).
+- **The charger was read backwards**: the bolt showed when the watch came *off* the charger, and the battery packet said "not charging" on it. The pin report (`64`) read PB2 high on the charger: the Hardware note's "active low" came from touching the contact, not from a charger. 32 reads it high = charging, which also puts right the battery warnings, the switch-off at 0 % and the charging flag sent to the app.
+- **Heart rate**: the owner wants it measured only on a long press. 32: the screen shows the last reading, or "HOLD 3 S TO MEASURE"; a hold measures.
+- **App (build 110)**: one Watch face panel: a Face drop-down (Original, Digital, Analog, Polar, Bars) that shows the chosen face's options and preview, and one Put on the watch button. Original switches the watch back to its built-in face (`7D`) and then sends its colours (the watch ignores colours while a sent face is drawn).
+- A fresh read for 32's simulation stopped part-way when the phone left adb.
+
 ## 2026-12-20 (night): see-through effects; RetroWatch 31 published for testing
 - **Transparency without the watch blending**: an effect's colour is mixed into the face's background on the phone, so on a plain background it looks see-through. Drop shadow at 60 %; the glow is now soft, three rings by distance at 70, 45 and 20 %; the outline stays solid. Effects are 16-colour pictures whose indices are the mixed colours (palette slots 4 onwards), one element per text as before. Where an effect crosses another element it covers it; real blending on the watch would be RetroWatch 32.
 - **31 replaces 30 in the catalog**, at the owner's word, to try everything on the watch at once.

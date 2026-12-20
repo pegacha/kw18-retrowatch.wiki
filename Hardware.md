@@ -44,7 +44,7 @@ Read on the watch with the dumper's pin snapshot and pin watch, while the user p
 |---|---|---|---|---|
 | **PC7** | 1 (SWS) | high | **low while pressed** | **the physical button**, active low; the pin stays in SWS mode |
 | **PC2** | 28 | low | **high while touched** | **the "touch" input**, active high (a touch chip's output) |
-| **PB2** | 16 | high | **low while the charger contact was touched** | most likely **charger detect**, active low |
+| **PB2** | 16 | high | **low while the charger contact was touched** | **charger detect, high on the charger** (2026-12-20: RetroWatch's pin report `64` read PB2 high with the watch on its charger; the touched contact was a different thing) |
 | PA2, PA5 | 4, 11 | low | no change | unknown |
 | PC1, PC3, PC5 | 27, 29, 31 | low | no change | unknown |
 | everything else | | high | no change | |
@@ -84,7 +84,7 @@ Traced in the disassembly of 2806. Pin numbers in the code are the SDK's (`0x000
 | PA3, PA4 | 5, 6 | an I²C pin group the SDK also offers; set up with pulls, nothing found on it | |
 | **PA5** | 11 | **vibration motor** | on = output high with the 10 kΩ pull-up; off = low with the 100 kΩ pull-down |
 | **PB1** | 15 | **battery voltage** | ADC |
-| PB2 | 16 | charger detect, active low | input with interrupt |
+| PB2 | 16 | charger detect, high on the charger (corrected 2026-12-20) | input with interrupt |
 | PB3 | 17 | switched with the display (most likely) | set as an output and driven high at `0xEEF4` just before the display set-up (`0x5BE8`), low again on that function's other branch and before deep sleep (`0x1FB0`). the stock firmware sets its level from a stored setting (`0xEEF4`: high or low, then the same display set-up either way). RetroWatch leaves it alone and its display works; 18 drove it high as a guess during a blank-panel scare that turned out to be the ribbon cable, 19 leaves it alone again |
 | PB5 | 19 | switched off for sleep, pulsed around ADC reads | driven low before the off/sleep wake pins are armed (`0x2CFC`), high again after; low then high inside the ADC routine (`0x3CB4`). Most likely the enable of a sensor or of a measuring divider |
 | PB4 | 18 | an analog voltage | read by the same ADC routine as the battery (`0x3CB4`, called with PB1 = `0x102` and PB4 = `0x110` from the state machine at `0x21DC`). What it measures isn't known yet |

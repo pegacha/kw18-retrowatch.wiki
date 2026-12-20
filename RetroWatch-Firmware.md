@@ -21,6 +21,11 @@ Our own firmware for the KW18. It keeps the stock command protocol, so the [[And
 - **Switching off** keeps the chip running (no deep sleep: its wake path restarts the chip, which a trial image never exercises): Bluetooth off, panel asleep, suspended 2 s at a time. A 3 s hold or the charger switches it on. Battery low is said at 10 %; a minute at 0 % switches it off.
 - Camera remote (`07`, `06 02`, `06 03`), restart and clear data (`0E`), the advertised name (`2C`; the GATT name stays KW18).
 
+## From version 31 (built 2026-12-20, held back until 30 is tried)
+- **Faces of any design**, format version 2 (firmware/faces/README.md): masks, RGB332, 16-colour and full-colour pictures; numbers, glyphs picked by a value, indicators, the temperature, analog hands, arcs, bars, rectangles; 25 sources.
+- Drawn a row at a time in 48-pixel strips, each element over the ones before; only changed areas.
+- The app sends a face (`79`–`7B`) into the spare one of two 112 KB slots at `0x3C000`; it takes over once whole and checked; `7D` goes back to the built-in face.
+
 ## Watch faces
 - One face at a time. The format (`.rwf`, `firmware/faces/README.md`) is a small file: a palette, pictures (1-bit masks drawn in a palette colour, or RGB332), and a list of elements, each tied to a value (hour, minute, second, month, day, steps, battery, Bluetooth, charging, weather, temperature). It's made to be sent from the phone later; version 11 has only the built-in face.
 - `firmware/faces/make_digital.py` builds the built-in face from the stock firmware's own graphics and checks it against frames drawn by the stock firmware's rules. The app shows the same file as its preview, drawn by the same rules (`FaceFile` in the protocol module).

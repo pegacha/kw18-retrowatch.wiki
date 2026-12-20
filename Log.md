@@ -2,6 +2,14 @@
 
 Back to [[KW18 Overview|Home]]. Newest first.
 
+## 2026-12-20 (later): faces of any design; RetroWatch 31 (built, held back)
+- **The owner's goal**: faces as customisable as possible: custom fonts and pictures, any clock (analog, polar, bars), any data (heart rate, steps, weekday...). One face on the watch at a time.
+- **Format version 2** (→ firmware/faces/README.md): pictures as masks, RGB332, 16-colour indexed or RGB565; elements image, number, glyph-by-value (weekday and month names, levels, icons), indicator, temperature, hand, arc, bar, rectangle; 25 sources; flags for blinking, leading zeros, hiding at 0, bar direction, tapered hands. Fonts are glyph strips made off the watch (the app or a script renders any font).
+- **Drawing without a frame buffer** (a frame is 25.6 KB, the RAM 16 KB): a changed area is built a row at a time, each element painting its part of the row over the ones before, in strips 48 pixels wide. The first version took the stack to 1,096 bytes of 964; keeping the screens' and painters' functions out of line and a strip mask instead of a list brought it to 824.
+- **Stored faces**: two 112 KB slots at `0x3C000`–`0x73FFF` (stock's pictures), upload by `79`–`7B`, the slot header written last, so a cut transfer leaves the face before; `7D` back to built-in. Host tests: power-cut points, refusals, slots taking turns, nothing written outside them; 20,000 randomly damaged faces never draw off the screen (under the sanitizers).
+- **Sample faces** (`make_samples.py`, DejaVu fonts): analog, polar, bars, bold digits, drawn by the firmware's own renderer; the app's Kotlin renderer matches them and the stock frames pixel for pixel.
+- **31 held back**: the catalog stays at 30 until 30 has been tried on the watch, so a problem in either can be told apart. The app (build 107) previews the built-in face in format 2; it can't send faces yet.
+
 ## 2026-12-20: what stock had and RetroWatch hadn't; RetroWatch 30 (built, not sent)
 - **The owner's list** (everything stock did that was missing, minus sport mode, Spanish labels, stock's info page, the QR code and HELLO at power-on). And: "Let it upset stock, it really only serves now as a backup/history": going back to stock means rewriting the whole flash, so RetroWatch may use stock's data areas.
 - **Flash for saved data**: `0x78000`–`0x7FFFF`, stock's settings and logs; never the banks, nor the SDK's `0x74000` (pairing, and `0x75000` as its second sector), `0x76000` (MAC), `0x77000` (calibration). Checked on the way: nothing in stock refers to `0x68000`–`0x6DFFF` (zeros), and the stock log runs to `0x7BFFF` → [[Stock Firmware]].

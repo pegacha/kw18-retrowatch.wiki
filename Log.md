@@ -2,6 +2,13 @@
 
 Back to [[KW18 Overview|Home]]. Newest first.
 
+## 2026-12-20 (evening): face templates in the app (build 108)
+- **The owner**: both a designer and templates eventually; templates first. Text effects such as a drop shadow or glow, as presets rather than drawn, one at a time.
+- **Effects are worked out on the phone**: drop shadow (the text 2 px down and right), glow (the text thickened 2 px, round), outline (thickened 1 px), each a second mask in its own colour drawn under the text. The watch only draws two layers: nothing new in the firmware.
+- **Templates** (`FaceTemplates`, protocol module): digital (the largest HH:MM that fits, seconds beside), analog (dial marks, hands, cap), polar (three rings, the time small inside), bars (hours, minutes, seconds). Options: font (8 Android families: sans, condensed, black, serif, mono, typewriter, casual, cursive), effect, colours (main, accent, background, effect; a dim track colour mixed from them), seconds, and weekday / date / steps / heart rate / battery. Weekday and month names in the phone's language, cut to three letters (pt-PT's "short" names are whole words). Anything that doesn't fit is left out and named under the preview.
+- **Sending** (`WatchManager.sendFace`): `79` until the slot is erased, then `7A` packets 15 ms apart as for updates, going back to where the watch is if it refuses some, then `7B`. Settings → Watch face → Your own face: preview drawn by the app's copy of the watch's renderer, Send, Back to the built-in face. Needs RetroWatch 31.
+- **Tests**: every template × effect × seconds × the 32 combinations of information builds a face the watch's checks accept; previews drawn with the JVM's fonts looked right. Not yet seen on the phone or the watch.
+
 ## 2026-12-20 (later): faces of any design; RetroWatch 31 (built, held back)
 - **The owner's goal**: faces as customisable as possible: custom fonts and pictures, any clock (analog, polar, bars), any data (heart rate, steps, weekday...). One face on the watch at a time.
 - **Format version 2** (→ firmware/faces/README.md): pictures as masks, RGB332, 16-colour indexed or RGB565; elements image, number, glyph-by-value (weekday and month names, levels, icons), indicator, temperature, hand, arc, bar, rectangle; 25 sources; flags for blinking, leading zeros, hiding at 0, bar direction, tapered hands. Fonts are glyph strips made off the watch (the app or a script renders any font).

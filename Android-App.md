@@ -129,6 +129,10 @@ Icons are Flaticon's, by juicy_fish (solid style), for the tabs and each section
 - **Restart** and **Clear its data** (Watch tab → Restart), each confirmed: `0E 01`, `0E 02`.
 - **Watch name** (Settings → Display): `2C 1D 00 name`, printable ASCII up to 13 characters, sent with the other settings.
 
+## Your own face (build 108, 2026-12-20)
+- Settings → Watch face → **Your own face**: a template (digital, analog, polar, bars), a font, one text effect (drop shadow, glow, outline, worked out on the phone as a second layer under the text), colours, seconds, and which of weekday, date, steps, heart rate and battery to show. The preview is the app's copy of the watch's renderer.
+- **Send to the watch** builds the face (`FaceTemplates`, fonts drawn by `AndroidGlyphs`) and sends it (`WatchManager.sendFace`, commands `79`-`7B`); **Back to the built-in face** sends `7D`. Both need RetroWatch 31.
+
 ## Watch settings
 The **Settings** tab:
 - **Display:** 12/24-hour clock, menu language (defaults to the phone's), raise-to-wake hours.

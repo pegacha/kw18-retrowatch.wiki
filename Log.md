@@ -2,6 +2,19 @@
 
 Back to [[KW18 Overview|Home]]. Newest first.
 
+## 2026-12-20 (later still): storage measured; 32 keeps less in RAM
+- **Where the room is** (32's link map):
+  - **Flash**: 2 × 112 KB banks, 2 × 112 KB face slots, 16 KB SDK, 32 KB of data (settings 8, messages 8, history 16).
+  - **`0x1C000`–`0x1FFFF` (16 KB) is unused**: stock's old notification sectors. It's where the navigation arrows will go, so history keeps its 16 KB.
+  - **Image**: 102 of 112 KB. Telink's library is 32.4 KB, the update and go-back code 15.4 KB (12 KB of it the reserved area that makes updates recoverable), the screens 10.5 KB, the face renderer 7.8 KB.
+  - **RAM**: ramcode 7 KB, icache 2.25 KB, variables 5.9 KB (Bluetooth buffers about 1.2 KB, the SDK 1 KB, the update code 0.8 KB, interrupt stack 0.4 KB, ours about 1.4 KB).
+  - **The stack had 120 bytes to spare**: RAM, not flash, is the limit.
+- **The owner: why keep anything that's already in flash in RAM?** No reason. 32 drops three such copies:
+  - **Messages**: drawn by reading their text from flash a character at a time; no 152-byte copy of the one on screen.
+  - **Alarms, labels, the move reminder, do not disturb, raise to wake, water and breathing times**: read from the packets the settings keep, when they're checked. The water and breathing keys are now only `27 00`/`31 01` (not the record requests), and windows or alarm times out of range aren't kept. A once-only alarm that has rung is saved switched off (in RAM before, so it rang again after a restart) and keeps its label on its screen.
+  - **The face's per-element keys** are 16 bits: a hand's angle and the small keys exact, large numbers folded.
+- **Result**: variables 376 bytes smaller; the stack has 1,320 bytes, worst use 848 (the face drawing its temperature), so 472 spare. Image size unchanged (103,988 packed). Every host test passes, including new ones for the schedule after a restart.
+
 ## 2026-12-20 (late night): 31 on the watch and kept; RetroWatch 32 built
 - **31 sent** over 27 (fresh read, `test-kw18-update` 7,619 start-ups): 6,502 packets in 142 s, started on trial, version `1F`. The owner: face fine, screens fine; kept it (`6B 00`, then `60 04`).
 - **The charger was read backwards**: the bolt showed when the watch came *off* the charger, and the battery packet said "not charging" on it. The pin report (`64`) read PB2 high on the charger: the Hardware note's "active low" came from touching the contact, not from a charger. 32 reads it high = charging, which also puts right the battery warnings, the switch-off at 0 % and the charging flag sent to the app.

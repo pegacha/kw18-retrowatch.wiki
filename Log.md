@@ -8,6 +8,7 @@ Back to [[KW18 Overview|Home]]. Newest first.
 - **Heart rate**: the owner wants it measured only on a long press. 32: the screen shows the last reading, or "HOLD 3 S TO MEASURE"; a hold measures.
 - **App (build 110)**: one Watch face panel: a Face drop-down (Original, Digital, Analog, Polar, Bars) that shows the chosen face's options and preview, and one Put on the watch button. Original switches the watch back to its built-in face (`7D`) and then sends its colours (the watch ignores colours while a sent face is drawn).
 - A fresh read for 32's simulation stopped part-way when the phone left adb.
+- **Choosing the screens** (the owner: no scrolling through screens nobody uses): 32 takes `7E 01 mask(2)`, a bit per screen in button order (face always on; a message still shows itself), kept with the settings. App build 111: Settings → Watch screens, a switch per screen, sent with the other settings; Info is off by default.
 
 ## 2026-12-20 (night): see-through effects; RetroWatch 31 published for testing
 - **Transparency without the watch blending**: an effect's colour is mixed into the face's background on the phone, so on a plain background it looks see-through. Drop shadow at 60 %; the glow is now soft, three rings by distance at 70, 45 and 20 %; the outline stays solid. Effects are 16-colour pictures whose indices are the mixed colours (palette slots 4 onwards), one element per text as before. Where an effect crosses another element it covers it; real blending on the watch would be RetroWatch 32.

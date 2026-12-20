@@ -133,6 +133,9 @@ Icons are Flaticon's, by juicy_fish (solid style), for the tabs and each section
 - Settings → Watch face → **Your own face**: a template (digital, analog, polar, bars), a font, one text effect (drop shadow, glow, outline, worked out on the phone as a second layer under the text), colours, seconds, and which of weekday, date, steps, heart rate and battery to show. The preview is the app's copy of the watch's renderer.
 - **Send to the watch** builds the face (`FaceTemplates`, fonts drawn by `AndroidGlyphs`) and sends it (`WatchManager.sendFace`, commands `79`-`7B`); **Back to the built-in face** sends `7D`. Both need RetroWatch 31.
 
+## Watch screens (build 111, 2026-12-20)
+- Settings → **Watch screens**: a switch for each screen the button steps through (activity, sleep, heart rate, messages, music, find phone, stopwatch, power, info; the face is always there). Sent with the settings as `7E 01 mask`; needs RetroWatch 32.
+
 ## Watch settings
 The **Settings** tab:
 - **Display:** 12/24-hour clock, menu language (defaults to the phone's), raise-to-wake hours.

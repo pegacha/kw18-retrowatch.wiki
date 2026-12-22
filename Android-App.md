@@ -113,7 +113,7 @@ Icons are Flaticon's, by juicy_fish (solid style), for the tabs and each section
 - Only as good as the link: with the watch disconnected nothing is logged, so gaps show as straight lines.
 
 ## Calls, Do Not Disturb, export
-- Not forwarded: ongoing notifications, ones the phone shows silently (below default importance), progress and service/status/media notices, and the same text from the same app within 15 minutes (build 112).
+- Not forwarded: ongoing notifications, ones the phone shows silently (below default importance), progress and service/status/media notices, and the same text from the same app within 15 minutes (build 113).
 - Ringing calls reach the watch as call notifications (before build-28 they were dropped as "ongoing"). Detected by `EXTRA_CALL_TYPE` on Android 14+, by a full-screen intent before that.
 - The watch's reject key (`1F`) hangs up via `CallRejecter`, once ANSWER_PHONE_CALLS is allowed from the Phone tab. Not yet seen from the KW18.
 - **Do Not Disturb:** a notification is skipped if the phone's DND silences it (`Ranking.matchesInterruptionFilter`), so DND exceptions still come through.

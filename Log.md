@@ -2,6 +2,10 @@
 
 Back to [[KW18 Overview|Home]]. Newest first.
 
+## 2026-12-22: fewer buzzes from the phone (app)
+- **The owner**: the watch buzzes now and then with an "updating sensors" message. That's another app's notification being forwarded (the phone was off adb, so which app isn't known).
+- The forwarder now also skips notifications the phone itself shows silently (a channel below default importance), progress bars and the service, status and media categories, and the same text from the same app again within 15 minutes, even if it was removed and posted again. Calls are unaffected.
+
 ## 2026-12-20 (later still): storage measured; 32 keeps less in RAM
 - **Where the room is** (32's link map):
   - **Flash**: 2 × 112 KB banks, 2 × 112 KB face slots, 16 KB SDK, 32 KB of data (settings 8, messages 8, history 16).

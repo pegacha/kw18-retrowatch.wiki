@@ -2,6 +2,27 @@
 
 Back to [[KW18 Overview|Home]]. Newest first.
 
+## 2026-12-22 (later): review of everything; RetroWatch 33 and app build 115
+- **A complete review** of the firmware and the app, then the fixes. None of it has run on the watch yet.
+- **The owner, using 32**: the button keeps coming up on the messages, and lifting the wrist doesn't light the screen.
+  - **Messages**: the message screen stayed the current one for hours. Now a press shows it for 15 s after the message came (a call for the minute it can be rejected); then the dark watch goes back to the face.
+  - **Raise to wake** asked for the screen to face sideways for half a second, then to lie within about 40° of flat. A hand on a desk never faces sideways, a swinging arm breaks the half second, and people tilt a watch further than that. Now: the watch has turned about 25° or more from where it pointed over the last second, and is held still with the screen up, tilted up to 56°. Tested on made-up movements only (hanging, swinging, typing, a table, knocks); the thresholds may need tuning on the wrist. It shows the time, whatever screen was left.
+- **Updates and going back** (33): a rescue erases its bank first; Keep pressed again after a flash error uses the copy it already has; from bank 0 the previous firmware is only looked for in the second bank; a half-written boot marker is recognised. A new face is tried once before it counts, and the watchdog is fed while it draws.
+- **Watch** (33): switching off turns the backlight off; find-my-watch stopped on the watch lets it sleep again; an abandoned update goes away; the camera screen closes with the phone; a hold belongs to the screen it began on; no sleep recorded on the charger; the clock put back no longer loses steps; the settings hold all 24 kinds.
+- **App (build 115)**:
+  - one owner for the Bluetooth link, whole messages sent in one go, a wake lock during transfers, the app's own update waits for them;
+  - only our images or the known stock one can be sent;
+  - a day counts as read only after it ended, so the last quarter of an hour isn't lost; Health Connect gets whatever changed, also late days, and survives the clock change;
+  - an alarm that rings once is switched off in the app after it rang; the watch's clock follows a time-zone or summer-time change;
+  - repeated chat messages come through, repeated notices still don't;
+  - unsaved settings survive leaving the page; the face has its own button and the page says which face the watch draws; settings RetroWatch ignores are hidden; the camera is let go of on leaving.
+  - the release is now the release build, not the debug one.
+- **Tests**: `test_watch` runs the whole watch on the PC; a stricter flash model; the build fails under 1,200 bytes of stack. 33's update from a fresh read of the watch's flash (32 running, kept) passed 7,684 start-ups with power cuts.
+- **The app was tried in the Android emulator** (Android 16): upgrade from build 113 with a month of made-up data, every page, rotation, the largest text, refused permissions, Bluetooth off and on, export, Health Connect. Found and fixed: the battery chart and "Last charged" took a level wavering by a percent for charging. Then on the phone with the watch: connected at once, settings, weather and history went through.
+- **The owner's phone blocks apps from starting themselves**: after an app update the watch stays disconnected until RetroWatch is opened, unless Autostart is allowed for it in the phone's settings.
+- The charging bolt is right in 32, says the owner.
+- `release.py` now checks the firmware too; `sync_wiki.py` refuses notes with private details.
+
 ## 2026-12-22: fewer buzzes from the phone (app)
 - **The owner**: the watch buzzes now and then with an "updating sensors" message. That's another app's notification being forwarded (the phone was off adb, so which app isn't known).
 - The forwarder now also skips notifications the phone itself shows silently (a channel below default importance), progress bars and the service, status and media categories, and the same text from the same app again within 15 minutes, even if it was removed and posted again. Calls are unaffected.

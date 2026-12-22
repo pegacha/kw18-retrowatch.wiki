@@ -139,6 +139,8 @@ Icons are Flaticon's, by juicy_fish (solid style), for the tabs and each section
 
 ## Watch settings
 The **Settings** tab:
+- Edits wait for **Save**, also after leaving the page; the watch face has a button of its own (build 115).
+- With RetroWatch, what it ignores is hidden: menu language, heart-rate alert, half-hourly measuring (build 115).
 - **Display:** 12/24-hour clock, menu language (defaults to the phone's), raise-to-wake hours.
 - **Alarms:** 5 slots. Time, days (none = once) and an optional 8-letter label.
 - **Reminders:** move reminder (hours and days), do not disturb, sleep tracking hours, buzz when the phone is out of reach.
@@ -160,7 +162,7 @@ Uses its public **Intent API** (docs: `urbandroid-team/sleep-docs` on GitHub, `d
 The goal: ask Claude for an app change from anywhere, and the phone installs it on its own.
 
 1. Changes are committed and pushed to GitHub.
-2. `python tools/release.py` (on the PC) builds the app and publishes a GitHub release tagged `build-N`, with the APK attached. N is the commit count, which is also the app's versionCode.
+2. `python tools/release.py` (on the PC) runs the firmware's and the app's tests, checks that the firmware image is what the source builds, builds the app (the release build, from 115 on; the debug build, with the same key, is for adb work) and publishes a GitHub release tagged `build-N`, with the APK attached. N is the commit count, which is also the app's versionCode.
 3. The app checks the latest release when it starts and then hourly (or with **Check now**). If N is higher than its own, it downloads the APK and installs it with Android's PackageInstaller.
 4. After the update Android restarts nothing, so `StartupReceiver` (MY_PACKAGE_REPLACED) restarts the watch connection.
 

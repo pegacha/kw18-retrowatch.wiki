@@ -15,9 +15,12 @@ Back to [[KW18 Overview|Home]]
 - [x] Built on Telink's 8232 BLE SDK, keeping Telink OTA, with its own trial / keep / go-back and update path
 - [x] Keeps the stock protocol where sensible, so the app works with either firmware
 - [x] Version 11: the stock face 2 with a colour from the app, steps, battery, weather, vibration
-- [ ] **First run on the watch** (the user sends it from the app; it starts on trial)
+- [x] First run on the watch
 - [x] Face upload on the watch (RetroWatch 31: format version 2, two flash slots)
-- [ ] Face upload and a face designer in the app
+- [x] Face templates in the app (build 108)
+- [ ] Google Fonts picker for the faces (next build)
+- [ ] Turn-by-turn arrows from Google Maps
+- [ ] A face designer
 - [x] Heart rate, alarms, settings, history (29, 30)
 
 ## Phase 3: Android app → [[Android App]]

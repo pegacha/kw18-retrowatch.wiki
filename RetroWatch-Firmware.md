@@ -26,6 +26,11 @@ Our own firmware for the KW18. It keeps the stock command protocol, so the [[And
 - Drawn a row at a time in 48-pixel strips, each element over the ones before; only changed areas.
 - The app sends a face (`79`–`7B`) into the spare one of two 112 KB slots at `0x3C000`; it takes over once whole and checked; `7D` goes back to the built-in face.
 
+## Version 33 (built 2026-12-22, not yet on the watch)
+- Messages come up on the button for 15 s after they arrive, then the watch goes back to the face.
+- Raise to wake rewritten: a turn of about 25° or more, held still with the screen up. See the [[Log]].
+- The fixes from the complete review: safer rescue, keep and face transfers, and the screens' smaller faults.
+
 ## Watch faces
 - One face at a time. The format (`.rwf`, `firmware/faces/README.md`) is a small file: a palette, pictures (1-bit masks drawn in a palette colour, or RGB332), and a list of elements, each tied to a value (hour, minute, second, month, day, steps, battery, Bluetooth, charging, weather, temperature). It's made to be sent from the phone later; version 11 has only the built-in face.
 - `firmware/faces/make_digital.py` builds the built-in face from the stock firmware's own graphics and checks it against frames drawn by the stock firmware's rules. The app shows the same file as its preview, drawn by the same rules (`FaceFile` in the protocol module).

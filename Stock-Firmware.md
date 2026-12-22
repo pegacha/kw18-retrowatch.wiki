@@ -2,7 +2,7 @@
 
 Back to [[KW18 Overview|Home]]
 
-What the KW18's own firmware (version 2806, `firmware/stock/kw18-flash-20261216.bin`) does, and how, from its disassembly. The pins and chips are in [[Hardware]], the watch faces in [[Stock Watch Faces]], the commands as the vendor app sends them in [[BLE Protocol]].
+What the KW18's own firmware (version 2806, `firmware/stock/kw18-stock-2806.bin`) does, and how, from its disassembly. The pins and chips are in [[Hardware]], the watch faces in [[Stock Watch Faces]], the commands as the vendor app sends them in [[BLE Protocol]].
 
 How sure each part is:
 - **read**: followed in the code;
@@ -179,9 +179,9 @@ Numbers 0, 17, 18, 24, 25 and 43 draw nothing.
 | `0x68000`–`0x6DFFF` | zeros, referred to by nothing in the code (checked 2026-12-20) |
 | `0x6E000`–`0x740CE` | the 12×12 Unicode font |
 | `0x74000` | SDK pairing storage (disabled) |
-| `0x76000` | SDK: the MAC address |
+| `0x76000` | the MAC address. Blank: stock makes one up (`A5:48:E3` and three random bytes) and saves it (`0x2160`) |
 | `0x77000` | SDK: crystal calibration (empty on this watch) |
-| `0x78000` | settings, below |
+| `0x78000` | settings, below. First byte above 5 (blank): stock erases settings and history and saves its defaults (`0x471E`) |
 | `0x79000`–`0x7BFFF` | activity log, 20-byte records, 2 KB pages: `(slot + 0xF2) << 11` for slots 0–5, and `0x7B800` by itself (corrected 2026-12-20; the dump only had data to `0x7AFFF`) |
 | `0x7D000`–`0x7FFFF` | used by `0x054C`, `0x2CFC` and `0x42F8`; empty in the dump |
 

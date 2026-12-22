@@ -95,12 +95,12 @@ Three ways back to the stock firmware, from any of our images (the dumper, and l
 |---|---|---|---|
 | **1. Restart** | the restore finished (the normal case) | a restart of any kind: the app's Restart, the watchdog, a crash, the battery running flat | **yes**, 2026-12-16: dumper → Restart → stock 2806 |
 | **2. Send the stock firmware** | the restore failed and the stock image can't boot | the update image `firmware/stock/kw18-stock-2806-update.bin`, sent from the app's Firmware screen while our image runs | no: that case has never happened, and it can't be staged without risking the watch |
-| **3. Write the flash over SWS** | nothing boots | a programmer that can write the TLSR8232's flash over SWS, and the private full dump | no: `tools/swsdump` only reads, and it hasn't worked yet |
+| **3. Write the flash over SWS** | nothing boots | a programmer that can write the TLSR8232's flash over SWS, and `firmware/stock/kw18-stock-2806.bin` | not for stock; `swsflash.py` put RetroWatch 15 on this way on 2026-12-17 |
 
 - Route 2's image is the stock 2806 image packed with the CRC check on (details in `firmware/stock/README.md`). Only bytes 6-7, the size field and a 16-byte tail differ from the original. The app's checks accept it, and the models of the watch's update code (`common/test/test_pack.py`, and `StockUpdateImageTest` in the app) end with the image in flash byte for byte.
 - The update lands in the stock bank, with room only up to our image (128 KB from bank 0 when ours runs at `0x20000`), so it can't overwrite the image doing the update.
-- The flash data outside the firmware (graphics at `0x3C000`, the address and calibration at `0x76000`, history) isn't touched by route 2. Route 3 would need the **private full dump** (`kw18-flash-20261216-1932.bin`), not the public copy, which has the address and calibration blanked.
-- **Gap:** route 3 doesn't exist yet. Until it does, a watch where our image can't start *and* the stock image is broken can't be recovered. That's the case the restore's design keeps from happening: the stock flag is only set after the stock image is complete, and our own flag only cleared after that.
+- The flash data outside the firmware (graphics at `0x3C000`, the address and calibration at `0x76000`, history) isn't touched by route 2. Route 3 writes `firmware/stock/kw18-stock-2806.bin`, which has everything but the watch's own address and calibration: leave those two sectors as they are on the watch.
+- Route 3 means opening the watch and soldering: emergencies only. What keeps it from being needed: the stock flag is only set after the stock image is complete, and our own flag only cleared after that.
 
 ## Risks that remain
 - **It has to start at all.** If it crashed on every boot before step 6, the watch would be stuck in it with SWS unusable. That's why the restore runs first, with nothing but the flash driver, built from the SDK and config the LT715 project runs on real TLSR8232 hardware. A rehearsal on a spare device covers the rest.

@@ -2,6 +2,12 @@
 
 Back to [[KW18 Overview|Home]]. Newest first.
 
+## 2026-12-22 (night): the published stock image is complete, and has nothing personal in it
+- **One full image**, `firmware/stock/kw18-stock-2806.bin` (SHA-256 `1f1ea55a…fa4f19`): the 16 December flash with the notifications, our dumper, the watch's address, the settings and the history blanked. Unlike the earlier cleaned copy it has the 12×12 font (`0x6E000`), so it can restore a watch. The raw dump is out of the repo's files; it's still in the old commits.
+- **Stock copes with the blanks** (read in its code, not run): with `0x76000` blank it makes up an address (`A5:48:E3` and three random bytes) and saves it (`0x2160`); with `0x78000` blank it erases the settings and history and saves its defaults (`0x471E`).
+- `swsflash.py` now leaves the watch's own address and calibration alone. Its test runs on all cores: 2,994 stop points in under 2 minutes. `test-kw18`, `-next` and `-update` pass on the new image.
+- **Decided by the owner**: updates stay unsigned; the app keeps its heart-rate measurement.
+
 ## 2026-12-22 (evening): Google Fonts for the watch faces (app build 116)
 - Watch face → Font → **Google Fonts…**: 1,804 families, the most used first, each shown in itself, with a search and categories. A tap downloads the font (about 16 KB: Google cuts it down to the digits and capitals a face needs) and it stays on the phone.
 - The list comes with the app (`tools/google_fonts.py` makes it). The app contacts Google only for the fonts shown or chosen.

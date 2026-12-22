@@ -2,6 +2,12 @@
 
 Back to [[KW18 Overview|Home]]. Newest first.
 
+## 2026-12-22 (late): RetroWatch 34, message text on the watch
+- **Settings → Messages** in the app: a message shows only its app (as before, and the default), its text cut short with "...", or its text scrolling. Sent as `7E 02 style`; RetroWatch 33 and older ignore it.
+  - Scrolling: three lines for 3 s, then a line every 1.5 s, lit until the end. A call keeps its last line for "HOLD: REJECT CALL".
+- **The button always starts at the face**: once dark, any other screen gives way to it, except a message in its first 15 s, a call, a running stopwatch and a phone being rung.
+- 34 replaces 33 in the catalogue (33 never ran on the watch). From the 22 December flash (32 running, kept), 7,684 start-ups with power cuts passed. Not sent to the watch yet.
+
 ## 2026-12-22 (night): the published stock image is complete, and has nothing personal in it
 - **One full image**, `firmware/stock/kw18-stock-2806.bin` (SHA-256 `1f1ea55a…fa4f19`): the 16 December flash with the notifications, our dumper, the watch's address, the settings and the history blanked. Unlike the earlier cleaned copy it has the 12×12 font (`0x6E000`), so it can restore a watch. The raw dump is out of the repo's files; it's still in the old commits.
 - **Stock copes with the blanks** (read in its code, not run): with `0x76000` blank it makes up an address (`A5:48:E3` and three random bytes) and saves it (`0x2160`); with `0x78000` blank it erases the settings and history and saves its defaults (`0x471E`).

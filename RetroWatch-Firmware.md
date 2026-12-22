@@ -28,6 +28,7 @@ Our own firmware for the KW18. It keeps the stock command protocol, so the [[And
 
 ## Version 33 (built 2026-12-22, not yet on the watch)
 - Messages come up on the button for 15 s after they arrive, then the watch goes back to the face.
+- From 34, the app chooses what a message shows: its app, its text cut short, or its text scrolling. Once dark, any screen not in use goes back to the face.
 - Raise to wake rewritten: a turn of about 25° or more, held still with the screen up. See the [[Log]].
 - The fixes from the complete review: safer rescue, keep and face transfers, and the screens' smaller faults.
 

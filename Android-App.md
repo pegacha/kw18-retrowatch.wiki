@@ -136,6 +136,7 @@ Icons are Flaticon's, by juicy_fish (solid style), for the tabs and each section
 
 ## Watch screens (build 111, 2026-12-20)
 - Settings → **Watch screens**: a switch for each screen the button steps through (activity, sleep, heart rate, messages, music, find phone, stopwatch, power, info; the face is always there). Sent with the settings as `7E 01 mask`; needs RetroWatch 32.
+- Settings → **Messages**: what the watch shows when a message comes: only the app, its text cut short, or its text scrolling. Sent with the settings as `7E 02 style`; needs RetroWatch 34.
 
 ## Watch settings
 The **Settings** tab:

@@ -18,7 +18,7 @@ Back to [[KW18 Overview|Home]]
 - [x] First run on the watch
 - [x] Face upload on the watch (RetroWatch 31: format version 2, two flash slots)
 - [x] Face templates in the app (build 108)
-- [ ] Google Fonts picker for the faces (next build)
+- [x] Google Fonts picker for the faces (build 116)
 - [ ] Turn-by-turn arrows from Google Maps
 - [ ] A face designer
 - [x] Heart rate, alarms, settings, history (29, 30)

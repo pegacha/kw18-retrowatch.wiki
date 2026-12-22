@@ -2,6 +2,12 @@
 
 Back to [[KW18 Overview|Home]]. Newest first.
 
+## 2026-12-22 (evening): Google Fonts for the watch faces (app build 116)
+- Watch face → Font → **Google Fonts…**: 1,804 families, the most used first, each shown in itself, with a search and categories. A tap downloads the font (about 16 KB: Google cuts it down to the digits and capitals a face needs) and it stays on the phone.
+- The list comes with the app (`tools/google_fonts.py` makes it). The app contacts Google only for the fonts shown or chosen.
+- Hairline fonts are cut to 1 bit at a lower threshold, or their strokes would vanish at small sizes.
+- Tried in the emulator on all four templates and offline; not yet sent to the watch.
+
 ## 2026-12-22 (later): review of everything; RetroWatch 33 and app build 115
 - **A complete review** of the firmware and the app, then the fixes. None of it has run on the watch yet.
 - **The owner, using 32**: the button keeps coming up on the messages, and lifting the wrist doesn't light the screen.

@@ -9,7 +9,7 @@ Our own firmware for the KW18. It keeps the stock command protocol, so the [[And
 ## What it does (version 11)
 - **The watch face**: the stock face 2 (the cyan one, see [[Stock Watch Faces]]), rebuilt as a face file in our own format, with every element live: time with a blinking colon, seconds, date, today's steps, weather icon and temperature (°C or °F, as the app is set), Bluetooth, battery level. **The cyan is set from the app** (opcode `70`, [[BLE Protocol]]).
 - Notifications as pages, with a buzz (six for a call). "Find my watch" shows a screen and buzzes until any input.
-- Steps: its own step counter on the accelerometer's samples, from midnight (needs the clock set). Battery percent as the stock firmware measures it. Both in RAM only, like the weather and the face colour.
+- Steps: its own step counter on the accelerometer's samples, from midnight (needs the clock set). Battery percent from our own table from 35: 100 % is where a full battery settles ([[Hardware]]). Both in RAM only, like the weather and the face colour.
 - The info screen (button twice): battery % and mV, steps and the sensor's state, uptime.
 - Display, clock, button, touch key, charger input, as in version 10.
 - Pins and chips used: [[Hardware]].

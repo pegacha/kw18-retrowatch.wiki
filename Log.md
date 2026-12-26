@@ -2,6 +2,14 @@
 
 Back to [[KW18 Overview|Home]]. Newest first.
 
+## 2026-12-26: 34 is on the watch; RetroWatch 35, a battery level that reaches 100 %
+- **34 was sent from the app and runs** (from bank 0, on trial). The flash read back matches the published file, apart from the watch's own address, which the app writes into it; 32 is intact in the other bank.
+- **The owner: after a night on the charger it says 87 % at most.** The battery log shows why: on 22 December the level reached 100 % on the charger, then fell to 88 % while still on it. The charger stops at the peak voltage and the battery settles a little lower; the stock table calls only the peak 100 %.
+- The stock table is also a straight line, and a Li-Po isn't: it spends hours in the middle at nearly the same voltage.
+- **35 has its own table** (`battery.c`): 100 % where a full battery settles (2200 raw), closer steps in the middle, and the stock table's last three steps. The 20 % floor for updates and the 0 % one for saving are now voltages, the same as before.
+- Off the charger the level no longer creeps up by a few percent when a load stops, nor down on the charger. The filter lost up to 9 mV (2 to 3 %) to rounding while charging: fixed.
+- The curve is a typical Li-Po's, not one measured on this battery. Levels logged before 35 are on the old scale. Not sent to the watch yet.
+
 ## 2026-12-22 (late): RetroWatch 34, message text on the watch
 - **Settings → Messages** in the app: a message shows only its app (as before, and the default), its text cut short with "...", or its text scrolling. Sent as `7E 02 style`; RetroWatch 33 and older ignore it.
   - Scrolling: three lines for 3 s, then a line every 1.5 s, lit until the end. A call keeps its last line for "HOLD: REJECT CALL".

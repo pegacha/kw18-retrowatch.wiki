@@ -137,7 +137,8 @@ RetroWatch never sleeps (`bls_pm_setSuspendMask(SUSPEND_DISABLE)`), so it draws 
 
 ### Battery
 - PB1 through the ADC (SDK `adc_init`, `adc_base_init(GPIO_PB1)`; result in mV = raw × 295 / 256).
-- Percent from a table in raw counts: 100 % at 2250, then 10 % steps every 30 counts down to 1950. Readings are filtered as (old × 9 + new) / 10.
+- Stock: percent from a table in raw counts: 100 % at 2250, then 10 % steps every 30 counts down to 1950. Readings are filtered as (old × 9 + new) / 10.
+- A full battery settles at 2200 to 2215 raw once the charger stops, so the stock table shows it as 83 to 88 %. RetroWatch has its own table from 35 (`battery.c`).
 
 ## TLSR8232 pins (datasheet DS-TLSR8232-E6, v0.8.5)
 The KW18 has the 32-pin package (TLSR8232F512ET32): see the datasheet's Figure 1-4 and Table 1-2. Pin 1 is SWS/PC7, pin 8 and the centre pad are ground, pin 26 is RESETB. `tools/draw_pinout.py` draws the pinout as an SVG.
